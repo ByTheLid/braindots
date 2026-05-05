@@ -58,3 +58,34 @@ export function showWinScreen(show) {
     container.classList.add('hidden');
   }
 }
+
+/**
+ * Show Level Selection Menu
+ */
+export function showLevelMenu(levels, onSelect) {
+  const menu = document.getElementById('level-menu');
+  const list = document.getElementById('level-list');
+  if (!menu || !list) return;
+
+  menu.classList.remove('hidden');
+  list.innerHTML = '';
+
+  if (!levels || levels.length === 0) {
+    const p = document.createElement('p');
+    p.style.color = '#fff';
+    p.textContent = 'No levels found.';
+    list.appendChild(p);
+    return;
+  }
+
+  levels.forEach(lvl => {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn';
+    btn.textContent = lvl.name;
+    btn.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      onSelect(lvl);
+    });
+    list.appendChild(btn);
+  });
+}

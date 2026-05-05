@@ -12,9 +12,11 @@
  */
 
 import Matter from 'matter-js';
+import decomp from 'poly-decomp';
 import { PHYSICS, BALL, PLATFORM, CANVAS } from './config.js';
 
-const { Engine, World, Bodies, Body, Composite } = Matter;
+const { Engine, World, Bodies, Body, Composite, Common } = Matter;
+Common.setDecomp(decomp);
 
 // ─── Module state (private) ────────────────────────────────
 let engine = null;
@@ -137,9 +139,31 @@ export function setupCollisions(onFlagReached) {
   });
 }
 
+function getThickLineVertices(points, thickness) {
+  const half = thickness / 2;
+  const top = [], bottom = [];
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    let prev = points[i - 1] || p;
+    let next = points[i + 1] || p;
+    if (i === 0) prev = { x: p.x - (next.x - p.x), y: p.y - (next.y - p.y) };
+    if (i === points.length - 1) next = { x: p.x + (p.x - prev.x), y: p.y + (p.y - prev.y) };
+    
+    const dx = next.x - prev.x;
+    const dy = next.y - prev.y;
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    const nx = -dy / len * half;
+    const ny = dx / len * half;
+    
+    top.push({ x: p.x + nx, y: p.y + ny });
+    bottom.unshift({ x: p.x - nx, y: p.y - ny });
+  }
+  return [...top, ...bottom];
+}
+
 /**
  * Convert an array of {x, y} vertices into a DYNAMIC physics body.
- * Uses a chain of small rectangles along the path segments.
+ * Uses a single body from vertices for stability.
  * @param {Array<{x: number, y: number}>} vertices — simplified path points
  * @param {number} thickness — line thickness for collision
  * @returns {Matter.Body} composite dynamic body
@@ -147,51 +171,32 @@ export function setupCollisions(onFlagReached) {
 export function createDrawnBody(vertices, thickness = 12) {
   if (!vertices || vertices.length < 2) return null;
 
-  const parts = [];
-  const group = Body.nextGroup(true); // Non-colliding group for this specific line
-
-  for (let i = 0; i < vertices.length - 1; i++) {
-    const a = vertices[i];
-    const b = vertices[i + 1];
-
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    if (length < 1) continue;
-
-    const angle = Math.atan2(dy, dx);
-    const cx = (a.x + b.x) / 2;
-    const cy = (a.y + b.y) / 2;
-
-    const segment = Bodies.rectangle(cx, cy, length, thickness, {
-      isStatic: false,
-      angle,
-      density: 0.05,
-      friction: 0.8,
-      collisionFilter: { group },
-      chamfer: { radius: thickness / 2 },
-      label: 'drawn-segment',
-    });
-
-    parts.push(segment);
+  const outline = getThickLineVertices(vertices, thickness);
+  
+  // Approximate center
+  let cx = 0, cy = 0;
+  for (const v of outline) {
+    cx += v.x;
+    cy += v.y;
   }
+  cx /= outline.length;
+  cy /= outline.length;
 
-  if (parts.length === 0) return null;
-
-  if (parts.length === 1) {
-    Composite.add(world, parts[0]);
-    return parts[0];
-  }
-
-  const compound = Body.create({
-    parts,
+  const group = Body.nextGroup(true);
+  
+  const compound = Bodies.fromVertices(cx, cy, [outline], {
     isStatic: false,
     density: 0.05,
     friction: 0.8,
     collisionFilter: { group },
     label: 'drawnBody',
-  });
+  }, true);
 
+  if (!compound) return null;
+
+  // Matter.js shifts the body to its center of mass. We realign it roughly.
+  // The visual rendering might use body.vertices.
+  
   Composite.add(world, compound);
   return compound;
 }

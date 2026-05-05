@@ -15,6 +15,8 @@
 | **18** | Dynamic Drawn Lines | ✅ Done |
 | **19** | Flag Win Condition (Collision handling) | ✅ Done |
 | **20** | V2 Polish & Release | ✅ Done |
+| **21** | Visual Editor GUI (Admin Panel drag-and-drop) | ⬜ Queued |
+| **22** | Achievements System (Stats & Trophies) | ⬜ Queued |
 
 ---
 

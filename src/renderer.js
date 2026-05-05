@@ -174,44 +174,34 @@ export function renderFlag(flagBody) {
 
 /**
  * Render user-drawn static bodies with white fill, blue stroke, and vertex dots.
- * Identifies drawn bodies by label prefix 'drawn-'.
  * @param {Matter.Body[]} drawnBodies
  */
 export function renderDrawnShapes(drawnBodies) {
   for (const body of drawnBodies) {
-    // Handle compound bodies (multiple parts)
-    const partsToRender = body.parts.length > 1
-      ? body.parts.slice(1) // skip the parent reference at index 0
-      : body.parts;
+    const verts = body.vertices;
+    if (!verts || verts.length === 0) continue;
 
-    for (const part of partsToRender) {
-      const verts = part.vertices;
-      if (!verts || verts.length === 0) continue;
-
-      // Fill
-      ctx.beginPath();
-      ctx.moveTo(verts[0].x, verts[0].y);
-      for (let i = 1; i < verts.length; i++) {
-        ctx.lineTo(verts[i].x, verts[i].y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = COLORS.DRAW_FILL;
-      ctx.fill();
-
-      // Stroke
-      ctx.strokeStyle = COLORS.DRAW_STROKE;
-      ctx.lineWidth = DRAWING.STROKE_WIDTH;
-      ctx.stroke();
+    // Fill
+    ctx.beginPath();
+    ctx.moveTo(verts[0].x, verts[0].y);
+    for (let i = 1; i < verts.length; i++) {
+      ctx.lineTo(verts[i].x, verts[i].y);
     }
+    ctx.closePath();
+    ctx.fillStyle = COLORS.DRAW_FILL;
+    ctx.fill();
 
-    // Draw vertex dots on top of all parts
-    for (const part of partsToRender) {
-      for (const v of part.vertices) {
-        ctx.beginPath();
-        ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
-        ctx.fill();
-      }
+    // Stroke
+    ctx.strokeStyle = COLORS.DRAW_STROKE;
+    ctx.lineWidth = DRAWING.STROKE_WIDTH;
+    ctx.stroke();
+
+    // Draw vertex dots
+    for (const v of verts) {
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
+      ctx.fill();
     }
   }
 }

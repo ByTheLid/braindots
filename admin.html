@@ -98,8 +98,25 @@
           <label>Name:</label>
           <input type="text" id="level-name" required placeholder="e.g. Level 1" />
           
-          <label>Level Data (JSON):</label>
-          <textarea id="level-data" rows="10" required placeholder='{"ballSpawn": {"x": 200, "y": 50}, "flag": {"x": 200, "y": 600}, "platforms": []}'></textarea>
+          <div style="display: flex; gap: 10px; margin-bottom: 15px; margin-top: 10px;">
+            <button type="button" onclick="document.getElementById('tab-code').style.display='block'; document.getElementById('tab-visual').style.display='none';">Code Editor</button>
+            <button type="button" onclick="document.getElementById('tab-code').style.display='none'; document.getElementById('tab-visual').style.display='block';" style="background: #34495e;">Visual Editor</button>
+          </div>
+
+          <div id="tab-code">
+            <label>Level Data (JSON):</label>
+            <textarea id="level-data" rows="10" required placeholder='{"ballSpawn": {"x": 200, "y": 50}, "flag": {"x": 200, "y": 600}, "platforms": []}'></textarea>
+          </div>
+
+          <div id="tab-visual" style="display: none;">
+            <div style="margin-bottom: 10px; display: flex; gap: 5px;">
+              <button type="button" style="background: #8e44ad;">+ Platform</button>
+              <button type="button" style="background: #f1c40f; color: #000;">Set Flag</button>
+              <button type="button" style="background: #3498db;">Set Ball</button>
+            </div>
+            <canvas id="admin-canvas" width="400" height="400" style="background: #5cd6ff; border: 1px solid #ccc; width: 100%; height: auto; display: block; border-radius: 4px;"></canvas>
+            <p style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">Visual Editor GUI is under construction (Phase 21).</p>
+          </div>
           
           <div style="display: flex; gap: 10px;">
             <button type="submit" id="btn-save">Save Level</button>

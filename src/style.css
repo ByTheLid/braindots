@@ -134,3 +134,50 @@ html, body {
   margin: 0;
 }
 
+/* --- Level Selection Menu --- */
+#level-menu {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(26, 26, 46, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+#level-menu.hidden {
+  display: none;
+}
+
+#level-menu h2 {
+  color: #fff;
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+#level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 60%;
+  overflow-y: auto;
+  width: 80%;
+  max-width: 300px;
+}
+
+.level-btn {
+  background: #2980f8;
+  color: #fff;
+  border: none;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.level-btn:hover {
+  background: #1c6ad8;
+}

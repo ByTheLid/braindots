@@ -20,3 +20,9 @@ Build a backend + frontend interface to easily manage levels:
 - View all levels.
 - Create/Edit/Delete levels.
 - Define platform coordinates, flag positions, and ball spawn points visually or via forms.
+
+## 6. Achievements System
+A new achievements system to track player progress and stats across all levels. This includes:
+- **Local Storage / SQLite Sync:** Saving completion states locally or in the backend.
+- **Metrics Tracking:** Tracking "Levels Completed", "Ink Used" (length of paths drawn), "Fastest Win".
+- **GUI:** A trophy icon in the Level Menu showing the unlocked achievements.

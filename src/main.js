@@ -45,8 +45,16 @@ async function init() {
   // 2. Setup Physics World
   physics.createWorld();
 
-  // 3. Load Level Data (Async fetch from SQLite)
-  await level.fetchLevelData();
+  // 3. Load Level Data
+  const levels = await level.fetchAllLevels();
+  
+  ui.showLevelMenu(levels, (selectedLevel) => {
+    level.setLevelData(selectedLevel.level_data);
+    startGameAfterLevelSelect();
+  });
+}
+
+function startGameAfterLevelSelect() {
   const levelData = level.getLevelData();
 
   levelData.platforms.forEach(p => {
@@ -104,7 +112,7 @@ async function init() {
   // 6. Start Game Loop
   requestAnimationFrame(gameLoop);
 
-  console.log('[BrainDots] main.js — init complete, loop started');
+  console.log('[BrainDots] main.js — level started');
 }
 
 // ─── Reset Level ────────────────────────────────────────────

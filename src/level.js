@@ -67,28 +67,29 @@ export function getLevelData() {
 }
 
 /**
- * Fetch level data from the backend SQLite database.
- * If empty, uses the default data and attempts to seed the database.
+ * Set the current level data manually.
  */
-export async function fetchLevelData() {
+export function setLevelData(data) {
+  cachedLevelData = typeof data === 'string' ? JSON.parse(data) : data;
+}
+
+/**
+ * Fetch all levels from the backend SQLite database.
+ * If empty, attempts to seed the database and returns the seeded data.
+ */
+export async function fetchAllLevels() {
   try {
     const res = await fetch('http://localhost:3000/api/levels');
     if (!res.ok) throw new Error('API response not ok');
     
     const levels = await res.json();
     if (levels && levels.length > 0) {
-      const dbLevel = levels[0];
-      try {
-        cachedLevelData = JSON.parse(dbLevel.level_data);
-        return cachedLevelData;
-      } catch (err) {
-        console.error('Failed to parse level data from DB, using default', err);
-      }
+      return levels;
     } else {
       // Seed the database with default data
       const defaultData = generateDefaultData();
       try {
-        await fetch('http://localhost:3000/api/levels', {
+        const postRes = await fetch('http://localhost:3000/api/levels', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -96,17 +97,16 @@ export async function fetchLevelData() {
             level_data: JSON.stringify(defaultData)
           })
         });
+        const newLvl = await postRes.json();
         console.log('[BrainDots] Seeded initial level to database.');
+        return [newLvl];
       } catch (e) {
         console.error('Failed to seed DB', e);
       }
-      cachedLevelData = defaultData;
-      return cachedLevelData;
     }
   } catch (err) {
-    console.error('Failed to fetch from API, using default', err);
+    console.error('Failed to fetch from API', err);
   }
   
-  cachedLevelData = generateDefaultData();
-  return cachedLevelData;
+  return [{ name: 'Level 1 (Fallback)', level_data: JSON.stringify(generateDefaultData()) }];
 }
