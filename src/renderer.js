@@ -205,12 +205,18 @@ export function renderDrawnShapes(drawnBodies) {
  * @param {Object} pointsInfo
  */
 export function renderDrawingPreview(pointsInfo) {
-  if (!pointsInfo || !pointsInfo.start || !pointsInfo.end) return;
-  const { start, end, isValid } = pointsInfo;
+  if (!pointsInfo || !pointsInfo.activePoints || pointsInfo.activePoints.length === 0) return;
+  const { activePoints, currentMousePos, isValid } = pointsInfo;
 
   ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  ctx.lineTo(end.x, end.y);
+  ctx.moveTo(activePoints[0].x, activePoints[0].y);
+  for (let i = 1; i < activePoints.length; i++) {
+    ctx.lineTo(activePoints[i].x, activePoints[i].y);
+  }
+  
+  if (currentMousePos) {
+    ctx.lineTo(currentMousePos.x, currentMousePos.y);
+  }
   
   ctx.strokeStyle = isValid ? COLORS.DRAW_PREVIEW : 'rgba(255, 0, 0, 0.5)';
   ctx.lineWidth = DRAWING.LINE_WIDTH;

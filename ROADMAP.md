@@ -12,7 +12,7 @@
 | **15** | SQLite Database & Backend API Setup | ✅ Done |
 | **16** | Admin Panel CRUD Interface | ✅ Done |
 | **17** | Delayed Start Mechanism (SETUP state & Start Button) | ✅ Done |
-| **18** | Dynamic Point-to-Point Lines & Raycasting | ✅ Done |
+| **18** | Dynamic Multi-Point Lines & Raycasting | ✅ Done |
 | **19** | Flag Win Condition (Collision handling) | ✅ Done |
 | **20** | V2 Polish & Release | ✅ Done |
 | **21** | Visual Editor GUI (Admin Panel drag-and-drop) | ⬜ Queued |

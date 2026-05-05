@@ -12,40 +12,64 @@
 
 import { getScale } from './renderer.js';
 
-let startPoint = null;
+let activePoints = [];
+let currentMousePos = null;
+
+export function resetInput() {
+  activePoints = [];
+  currentMousePos = null;
+}
 
 /**
  * Initialize input listeners on the canvas.
  * @param {HTMLCanvasElement} canvas
  * @param {Object} callbacks
- * @param {Function} callbacks.onDrawStart
- * @param {Function} callbacks.onDrawMove
+ * @param {Function} callbacks.onDrawUpdate
  * @param {Function} callbacks.onDrawEnd
  */
-export function initInput(canvas, { onDrawStart, onDrawMove, onDrawEnd }) {
+export function initInput(canvas, { onDrawUpdate, onDrawEnd }) {
   canvas.addEventListener('pointerdown', (e) => {
     const pt = getPoint(e, canvas);
-    if (!startPoint) {
-      startPoint = pt;
-      if (onDrawStart) onDrawStart(pt);
+    if (activePoints.length === 0) {
+      activePoints.push(pt);
+      currentMousePos = pt;
+      if (onDrawUpdate) onDrawUpdate(activePoints, currentMousePos);
     } else {
-      const finalPoint = pt;
-      const initial = startPoint;
-      startPoint = null;
-      if (onDrawEnd) onDrawEnd(initial, finalPoint);
+      const firstPt = activePoints[0];
+      const lastPt = activePoints[activePoints.length - 1];
+      const distToFirst = Math.hypot(pt.x - firstPt.x, pt.y - firstPt.y);
+      const distToLast = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+
+      if (distToFirst < 20 && activePoints.length > 2) {
+        // Close shape
+        activePoints.push({ x: firstPt.x, y: firstPt.y });
+        const finalPoints = [...activePoints];
+        resetInput();
+        if (onDrawEnd) onDrawEnd(finalPoints);
+      } else if (distToLast < 20 && activePoints.length >= 2) {
+        // Finish open shape
+        const finalPoints = [...activePoints];
+        resetInput();
+        if (onDrawEnd) onDrawEnd(finalPoints);
+      } else {
+        // Add point
+        activePoints.push(pt);
+        currentMousePos = pt;
+        if (onDrawUpdate) onDrawUpdate(activePoints, currentMousePos);
+      }
     }
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!startPoint) return;
-    const pt = getPoint(e, canvas);
-    if (onDrawMove) onDrawMove(startPoint, pt);
+    if (activePoints.length === 0) return;
+    currentMousePos = getPoint(e, canvas);
+    if (onDrawUpdate) onDrawUpdate(activePoints, currentMousePos);
   });
 
   // Cancel drawing if pointer leaves canvas or is canceled
   canvas.addEventListener('pointercancel', () => {
-    startPoint = null;
-    if (onDrawEnd) onDrawEnd(null, null);
+    resetInput();
+    if (onDrawEnd) onDrawEnd(null);
   });
 }
 

@@ -56,6 +56,11 @@ export function stopPhysics() {
   if (engine) engine.gravity.y = 0;
 }
 
+export function clearWorld() {
+  if (engine) Matter.Engine.clear(engine);
+  if (world) Matter.World.clear(world);
+}
+
 /**
  * Advance the physics simulation by one timestep.
  * @param {number} [delta] — optional delta time in ms
@@ -140,53 +145,78 @@ export function setupCollisions(onFlagReached) {
 }
 
 /**
- * Checks if a line between two points intersects with any solid bodies.
- * @param {{x: number, y: number}} startPoint
- * @param {{x: number, y: number}} endPoint
+ * Checks if a shape defined by points intersects with any solid bodies.
+ * @param {Array<{x: number, y: number}>} points
  * @returns {boolean} true if valid (no collisions)
  */
-export function isLineValid(startPoint, endPoint) {
+export function isShapeValid(points) {
+  if (!points || points.length < 2) return false;
   const allBodies = Composite.allBodies(world);
-  // Only check against solid bodies (ball, platforms, drawn bodies). 
-  // Ignore sensors like the flag.
   const solidBodies = allBodies.filter(b => !b.isSensor);
-  const collisions = Query.ray(solidBodies, startPoint, endPoint);
-  return collisions.length === 0;
+  
+  for (let i = 0; i < points.length - 1; i++) {
+    const collisions = Query.ray(solidBodies, points[i], points[i + 1]);
+    if (collisions.length > 0) return false;
+  }
+  return true;
 }
 
 /**
- * Create a single rectangular dynamic body for a drawn line.
- * @param {{x: number, y: number}} startPoint
- * @param {{x: number, y: number}} endPoint
+ * Create a composite dynamic body for a drawn shape.
+ * @param {Array<{x: number, y: number}>} points
  * @param {number} thickness — line thickness for collision
  * @returns {Matter.Body} dynamic body
  */
-export function createDrawnBody(startPoint, endPoint, thickness = 12) {
-  if (!startPoint || !endPoint) return null;
+export function createDrawnBody(points, thickness = 12) {
+  if (!points || points.length < 2) return null;
 
-  const dx = endPoint.x - startPoint.x;
-  const dy = endPoint.y - startPoint.y;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  if (length < 1) return null;
-
-  const angle = Math.atan2(dy, dx);
-  const cx = (startPoint.x + endPoint.x) / 2;
-  const cy = (startPoint.y + endPoint.y) / 2;
-
+  const parts = [];
   const group = Body.nextGroup(true); // Non-colliding group for this specific line
 
-  const body = Bodies.rectangle(cx, cy, length, thickness, {
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    if (length < 1) continue;
+
+    const angle = Math.atan2(dy, dx);
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+
+    const segment = Bodies.rectangle(cx, cy, length, thickness, {
+      isStatic: false,
+      angle,
+      density: 0.05,
+      friction: 0.8,
+      collisionFilter: { group },
+      chamfer: { radius: thickness / 2 },
+      label: 'drawn-segment',
+    });
+
+    parts.push(segment);
+  }
+
+  if (parts.length === 0) return null;
+
+  if (parts.length === 1) {
+    Composite.add(world, parts[0]);
+    return parts[0];
+  }
+
+  const compound = Body.create({
+    parts,
     isStatic: false,
-    angle,
     density: 0.05,
     friction: 0.8,
     collisionFilter: { group },
-    chamfer: { radius: thickness / 2 },
     label: 'drawnBody',
   });
 
-  Composite.add(world, body);
-  return body;
+  Composite.add(world, compound);
+  return compound;
 }
 
 /**

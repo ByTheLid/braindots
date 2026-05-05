@@ -25,6 +25,22 @@ let platformBodies = [];
 let drawnBodies = [];
 let activeDrawPoints = null; // Current drawing preview points
 let canvasEl = null;
+let animationFrameId = null;
+
+export function cleanupGame() {
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+  physics.stopPhysics();
+  physics.clearWorld();
+  drawnBodies = [];
+  platformBodies = [];
+  ballBody = null;
+  flagBody = null;
+  activeDrawPoints = null;
+  input.resetInput();
+}
 
 // ─── Initialization ─────────────────────────────────────────
 
@@ -46,10 +62,54 @@ async function init() {
   // 2. Setup Physics World
   physics.createWorld();
 
-  // 3. Load Level Data
+  // 3. Setup Input once
+  input.initInput(canvasEl, {
+    onDrawUpdate: (activePts, currentMousePos) => {
+      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
+      const ptsToValidate = [...activePts];
+      if (currentMousePos) ptsToValidate.push(currentMousePos);
+      const isValid = physics.isShapeValid(ptsToValidate);
+      activeDrawPoints = { activePoints: activePts, currentMousePos, isValid };
+    },
+    onDrawEnd: (finalPts) => {
+      activeDrawPoints = null;
+      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
+      if (!finalPts || finalPts.length < 2) return;
+      
+      if (physics.isShapeValid(finalPts)) {
+        const body = physics.createDrawnBody(finalPts, DRAWING.BODY_THICKNESS);
+        if (body) drawnBodies.push(body);
+      }
+    }
+  });
+
+  // 4. Setup UI once
+  ui.initUI(
+    () => resetLevel(),
+    () => {
+      gameState.setState('PLAYING');
+      physics.startPhysics();
+      ui.showStartButton(false);
+    },
+    async () => {
+      // Menu button clicked
+      cleanupGame();
+      ui.showWinScreen(false);
+      ui.showStartButton(true);
+      const levels = await level.fetchAllLevels();
+      ui.showLevelMenu(levels, (selectedLevel) => {
+        cleanupGame();
+        level.setLevelData(selectedLevel.level_data);
+        startGameAfterLevelSelect();
+      });
+    }
+  );
+
+  // 5. Load Level Data
   const levels = await level.fetchAllLevels();
   
   ui.showLevelMenu(levels, (selectedLevel) => {
+    cleanupGame();
     level.setLevelData(selectedLevel.level_data);
     startGameAfterLevelSelect();
   });
@@ -74,61 +134,10 @@ function startGameAfterLevelSelect() {
     }
   });
 
-  // 4. Setup Input
-  input.initInput(canvasEl, {
-    onDrawStart: (pt) => {
-      // Don't draw if the game is over
-      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
-      activeDrawPoints = [pt];
-    },
-    onDrawMove: (startPt, currentPt) => {
-      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
-      const isValid = physics.isLineValid(startPt, currentPt);
-      activeDrawPoints = { start: startPt, end: currentPt, isValid };
-    },
-    onDrawEnd: (startPt, endPt) => {
-      activeDrawPoints = null;
-      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
-      if (!startPt || !endPt) return;
-      
-      if (physics.isLineValid(startPt, endPt)) {
-        const body = physics.createDrawnBody(startPt, endPt, DRAWING.BODY_THICKNESS);
-        if (body) drawnBodies.push(body);
-      }
-    }
-  });
-
-  // 5. Setup UI
-  ui.initUI(
-    () => resetLevel(),
-    () => {
-      gameState.setState('PLAYING');
-      physics.startPhysics();
-      ui.showStartButton(false);
-    },
-    async () => {
-      // Menu button clicked
-      physics.removeBodies(drawnBodies);
-      if (ballBody) physics.removeBodies(ballBody);
-      if (flagBody) physics.removeBodies(flagBody);
-      physics.removeBodies(platformBodies);
-      drawnBodies = [];
-      platformBodies = [];
-      ballBody = null;
-      flagBody = null;
-      activeDrawPoints = null;
-      ui.showWinScreen(false);
-      ui.showStartButton(true);
-      const levels = await level.fetchAllLevels();
-      ui.showLevelMenu(levels, (selectedLevel) => {
-        level.setLevelData(selectedLevel.level_data);
-        startGameAfterLevelSelect();
-      });
-    }
-  );
-
-  // 6. Start Game Loop
-  requestAnimationFrame(gameLoop);
+  // Start Game Loop
+  gameState.setState('SETUP');
+  lastTime = performance.now();
+  animationFrameId = requestAnimationFrame(gameLoop);
 
   console.log('[BrainDots] main.js — level started');
 }
@@ -136,23 +145,8 @@ function startGameAfterLevelSelect() {
 // ─── Reset Level ────────────────────────────────────────────
 
 function resetLevel() {
-  // 1. Remove user-drawn bodies
-  physics.removeBodies(drawnBodies);
-  drawnBodies = [];
-  activeDrawPoints = null;
-
-  // 2. Reset ball position and velocity
-  const levelData = level.getLevelData();
-  const Matter = window.Matter; // Actually we shouldn't rely on window.Matter here if we import it in physics.
-  // Wait, to keep SRP we should let physics reset the ball or recreate it.
-  physics.removeBodies(ballBody);
-  ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
-
-  // 3. Reset state and gravity
-  gameState.resetState();
-  physics.stopPhysics();
-
-  // 4. Reset UI
+  cleanupGame();
+  startGameAfterLevelSelect();
   ui.showWinScreen(false);
   ui.showStartButton(true);
 }
@@ -192,7 +186,7 @@ function gameLoop(time) {
     state: null, // Canvas UI state is no longer used for win text, HTML is used.
   });
 
-  requestAnimationFrame(gameLoop);
+  animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 // Start everything when DOM is ready
