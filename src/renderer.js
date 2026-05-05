@@ -173,40 +173,30 @@ export function renderFlag(flagBody) {
 // ─── Drawn Shapes ──────────────────────────────────────────
 
 /**
- * Render user-drawn static bodies as strictly hollow lines.
+ * Render user-drawn dynamic bodies by filling their physical parts.
+ * This ensures the visual follows gravity and rotation perfectly.
  * @param {Matter.Body[]} drawnBodies
  */
 export function renderDrawnShapes(drawnBodies) {
   for (const body of drawnBodies) {
-    if (body.customPathPoints) {
-      const pts = body.customPathPoints;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
-      }
-      ctx.strokeStyle = COLORS.DRAW_STROKE;
-      ctx.lineWidth = DRAWING.LINE_WIDTH;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-    } else {
-      // Fallback for bodies without customPathPoints
-      const partsToRender = body.parts && body.parts.length > 1 ? body.parts.slice(1) : (body.parts || [body]);
-      for (const part of partsToRender) {
-        const verts = part.vertices;
-        if (!verts || verts.length === 0) continue;
+    if (!body.parts || body.parts.length <= 1) continue;
 
-        ctx.beginPath();
-        ctx.moveTo(verts[0].x, verts[0].y);
-        for (let i = 1; i < verts.length; i++) {
-          ctx.lineTo(verts[i].x, verts[i].y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = COLORS.DRAW_STROKE;
-        ctx.lineWidth = DRAWING.LINE_WIDTH;
-        ctx.stroke();
+    // Skip parts[0] which is the convex hull
+    for (let i = 1; i < body.parts.length; i++) {
+      const part = body.parts[i];
+      const verts = part.vertices;
+      if (!verts || verts.length === 0) continue;
+
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let j = 1; j < verts.length; j++) {
+        ctx.lineTo(verts[j].x, verts[j].y);
       }
+      ctx.closePath();
+      
+      // We fill the thin chamfered rectangle to look like a thick line
+      ctx.fillStyle = COLORS.DRAW_STROKE;
+      ctx.fill();
     }
   }
 }

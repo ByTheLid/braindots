@@ -215,8 +215,6 @@ export function createDrawnBody(points, thickness = 12) {
     label: 'drawnBody',
   });
 
-  compound.customPathPoints = points;
-
   Composite.add(world, compound);
   return compound;
 }
