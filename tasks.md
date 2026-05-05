@@ -159,9 +159,17 @@
 | 20.2 | Make `level.js` fetch async from API and cache | /integration-agent | ✅ |
 | 20.3 | Make `main.js` `init()` async | /integration-agent | ✅ |
 
+## Phase 21: Visual Editor GUI (Admin Panel)
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 21.1 | Scaffold drag-and-drop Visual Editor layout in Admin panel | /ui-ux-designer | 🔨 Active |
+| 21.2 | Integrate Canvas rendering into Admin Panel (read JSON data) | /canvas-ui | ⬜ |
+| 21.3 | Implement mouse events for dragging platforms and flags | /canvas-ui | ⬜ |
+| 21.4 | Sync Visual Editor state with Code Editor textarea | /integration-agent | ⬜ |
+
 ## Phase Dependency Diagram
 ```
-Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
+Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20 → Phase 21
 ```
 
-**Total tasks:** 67 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
+**Total tasks:** 71 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)

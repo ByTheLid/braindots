@@ -24,6 +24,7 @@ let flagBody = null;
 let platformBodies = [];
 let drawnBodies = [];
 let activeDrawPoints = null; // Current drawing preview points
+let canvasEl = null;
 
 // ─── Initialization ─────────────────────────────────────────
 
@@ -31,7 +32,7 @@ async function init() {
   console.log('[BrainDots] main.js — init starting');
 
   // 1. Setup Canvas
-  const canvasEl = document.getElementById('game-canvas');
+  canvasEl = document.getElementById('game-canvas');
   if (!canvasEl) {
     console.error('[BrainDots] Canvas element not found!');
     return;
@@ -101,13 +102,33 @@ function startGameAfterLevelSelect() {
   });
 
   // 5. Setup UI
-  ui.initUI(() => {
-    resetLevel();
-  }, () => {
-    gameState.setState('PLAYING');
-    physics.startPhysics();
-    ui.showStartButton(false);
-  });
+  ui.initUI(
+    () => resetLevel(),
+    () => {
+      gameState.setState('PLAYING');
+      physics.startPhysics();
+      ui.showStartButton(false);
+    },
+    async () => {
+      // Menu button clicked
+      physics.removeBodies(drawnBodies);
+      if (ballBody) physics.removeBodies(ballBody);
+      if (flagBody) physics.removeBodies(flagBody);
+      physics.removeBodies(platformBodies);
+      drawnBodies = [];
+      platformBodies = [];
+      ballBody = null;
+      flagBody = null;
+      activeDrawPoints = null;
+      ui.showWinScreen(false);
+      ui.showStartButton(true);
+      const levels = await level.fetchAllLevels();
+      ui.showLevelMenu(levels, (selectedLevel) => {
+        level.setLevelData(selectedLevel.level_data);
+        startGameAfterLevelSelect();
+      });
+    }
+  );
 
   // 6. Start Game Loop
   requestAnimationFrame(gameLoop);

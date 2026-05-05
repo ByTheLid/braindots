@@ -10,8 +10,9 @@
  * Initialize UI elements and bind events.
  * @param {Function} onRestartClick
  * @param {Function} onStartClick
+ * @param {Function} onMenuClick
  */
-export function initUI(onRestartClick, onStartClick) {
+export function initUI(onRestartClick, onStartClick, onMenuClick) {
   const btnRestart = document.getElementById('btn-restart');
   if (btnRestart) {
     btnRestart.addEventListener('click', (e) => {
@@ -26,6 +27,14 @@ export function initUI(onRestartClick, onStartClick) {
     btnStart.addEventListener('click', (e) => {
       e.preventDefault();
       onStartClick();
+    });
+  }
+
+  const btnMenu = document.getElementById('btn-menu');
+  if (btnMenu) {
+    btnMenu.addEventListener('click', (e) => {
+      e.preventDefault();
+      onMenuClick();
     });
   }
 }

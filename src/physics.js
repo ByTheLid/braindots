@@ -171,32 +171,51 @@ function getThickLineVertices(points, thickness) {
 export function createDrawnBody(vertices, thickness = 12) {
   if (!vertices || vertices.length < 2) return null;
 
-  const outline = getThickLineVertices(vertices, thickness);
-  
-  // Approximate center
-  let cx = 0, cy = 0;
-  for (const v of outline) {
-    cx += v.x;
-    cy += v.y;
-  }
-  cx /= outline.length;
-  cy /= outline.length;
+  const parts = [];
+  const group = Body.nextGroup(true); // Non-colliding group for this specific line
 
-  const group = Body.nextGroup(true);
-  
-  const compound = Bodies.fromVertices(cx, cy, [outline], {
+  for (let i = 0; i < vertices.length - 1; i++) {
+    const a = vertices[i];
+    const b = vertices[i + 1];
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    if (length < 1) continue;
+
+    const angle = Math.atan2(dy, dx);
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+
+    const segment = Bodies.rectangle(cx, cy, length, thickness, {
+      isStatic: false,
+      angle,
+      density: 0.05,
+      friction: 0.8,
+      collisionFilter: { group },
+      chamfer: { radius: thickness / 2 },
+      label: 'drawn-segment',
+    });
+
+    parts.push(segment);
+  }
+
+  if (parts.length === 0) return null;
+
+  if (parts.length === 1) {
+    Composite.add(world, parts[0]);
+    return parts[0];
+  }
+
+  const compound = Body.create({
+    parts,
     isStatic: false,
     density: 0.05,
     friction: 0.8,
     collisionFilter: { group },
     label: 'drawnBody',
-  }, true);
+  });
 
-  if (!compound) return null;
-
-  // Matter.js shifts the body to its center of mass. We realign it roughly.
-  // The visual rendering might use body.vertices.
-  
   Composite.add(world, compound);
   return compound;
 }

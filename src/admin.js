@@ -134,3 +134,13 @@ async function deleteLevel(id) {
 // Start
 resetForm();
 loadLevels();
+
+// Debug Settings
+const debugToggle = document.getElementById('debug-joints-toggle');
+if (debugToggle) {
+  const current = localStorage.getItem('debug_showJoints');
+  debugToggle.checked = current === null ? true : current === 'true';
+  debugToggle.addEventListener('change', (e) => {
+    localStorage.setItem('debug_showJoints', e.target.checked);
+  });
+}

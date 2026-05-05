@@ -81,8 +81,8 @@ html, body {
   display: none;
 }
 
-/* --- Restart Button --- */
-#btn-restart {
+/* --- Restart & Menu Buttons --- */
+#btn-restart, #btn-menu {
   width: 48px;
   height: 48px;
   border: none;
@@ -100,12 +100,12 @@ html, body {
   justify-content: center;
 }
 
-#btn-restart:hover {
+#btn-restart:hover, #btn-menu:hover {
   background: rgba(255, 255, 255, 0.3);
   transform: scale(1.1);
 }
 
-#btn-restart:active {
+#btn-restart:active, #btn-menu:active {
   transform: scale(0.95);
 }
 

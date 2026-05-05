@@ -99,8 +99,9 @@
           <input type="text" id="level-name" required placeholder="e.g. Level 1" />
           
           <div style="display: flex; gap: 10px; margin-bottom: 15px; margin-top: 10px;">
-            <button type="button" onclick="document.getElementById('tab-code').style.display='block'; document.getElementById('tab-visual').style.display='none';">Code Editor</button>
-            <button type="button" onclick="document.getElementById('tab-code').style.display='none'; document.getElementById('tab-visual').style.display='block';" style="background: #34495e;">Visual Editor</button>
+            <button type="button" onclick="document.getElementById('tab-code').style.display='block'; document.getElementById('tab-visual').style.display='none'; document.getElementById('tab-debug').style.display='none';">Code Editor</button>
+            <button type="button" onclick="document.getElementById('tab-code').style.display='none'; document.getElementById('tab-visual').style.display='block'; document.getElementById('tab-debug').style.display='none';" style="background: #34495e;">Visual Editor</button>
+            <button type="button" onclick="document.getElementById('tab-code').style.display='none'; document.getElementById('tab-visual').style.display='none'; document.getElementById('tab-debug').style.display='block';" style="background: #e67e22;">Debug Settings</button>
           </div>
 
           <div id="tab-code">
@@ -117,8 +118,17 @@
             <canvas id="admin-canvas" width="400" height="400" style="background: #5cd6ff; border: 1px solid #ccc; width: 100%; height: auto; display: block; border-radius: 4px;"></canvas>
             <p style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">Visual Editor GUI is under construction (Phase 21).</p>
           </div>
+
+          <div id="tab-debug" style="display: none; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            <h3>Renderer Debug</h3>
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="checkbox" id="debug-joints-toggle" checked />
+              Show Line Joint Dots (Visuals)
+            </label>
+            <p style="font-size: 12px; color: #7f8c8d; margin-top: 10px;">Toggle this to see the internal joints of drawn paths. Saved to localStorage.</p>
+          </div>
           
-          <div style="display: flex; gap: 10px;">
+          <div style="display: flex; gap: 10px; margin-top: 15px;">
             <button type="submit" id="btn-save">Save Level</button>
             <button type="button" id="btn-cancel" style="background: #95a5a6;">Cancel</button>
           </div>

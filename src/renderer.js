@@ -177,31 +177,46 @@ export function renderFlag(flagBody) {
  * @param {Matter.Body[]} drawnBodies
  */
 export function renderDrawnShapes(drawnBodies) {
+  // Read debug setting (defaults to true if not set)
+  const debugJointsRaw = localStorage.getItem('debug_showJoints');
+  const showJoints = debugJointsRaw === null ? true : debugJointsRaw === 'true';
+
   for (const body of drawnBodies) {
-    const verts = body.vertices;
-    if (!verts || verts.length === 0) continue;
+    // Handle compound bodies (multiple parts)
+    const partsToRender = body.parts.length > 1
+      ? body.parts.slice(1) // skip the parent reference at index 0
+      : body.parts;
 
-    // Fill
-    ctx.beginPath();
-    ctx.moveTo(verts[0].x, verts[0].y);
-    for (let i = 1; i < verts.length; i++) {
-      ctx.lineTo(verts[i].x, verts[i].y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = COLORS.DRAW_FILL;
-    ctx.fill();
+    for (const part of partsToRender) {
+      const verts = part.vertices;
+      if (!verts || verts.length === 0) continue;
 
-    // Stroke
-    ctx.strokeStyle = COLORS.DRAW_STROKE;
-    ctx.lineWidth = DRAWING.STROKE_WIDTH;
-    ctx.stroke();
-
-    // Draw vertex dots
-    for (const v of verts) {
+      // Fill
       ctx.beginPath();
-      ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) {
+        ctx.lineTo(verts[i].x, verts[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = COLORS.DRAW_FILL;
       ctx.fill();
+
+      // Stroke
+      ctx.strokeStyle = COLORS.DRAW_STROKE;
+      ctx.lineWidth = DRAWING.STROKE_WIDTH;
+      ctx.stroke();
+    }
+
+    if (showJoints) {
+      // Draw vertex dots on top of all parts, but much smaller
+      for (const part of partsToRender) {
+        for (const v of part.vertices) {
+          ctx.beginPath();
+          ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS * 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
+          ctx.fill();
+        }
+      }
     }
   }
 }
