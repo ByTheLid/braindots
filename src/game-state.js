@@ -10,14 +10,18 @@
 import { GAMEPLAY } from './config.js';
 
 let state = {
-  status: 'PLAYING', // 'PLAYING', 'WON', 'LOST'
+  status: 'SETUP', // 'SETUP', 'PLAYING', 'WON', 'LOST'
 };
 
 let restTimerMs = 0;
 
 export function resetState() {
-  state.status = 'PLAYING';
+  state.status = 'SETUP';
   restTimerMs = 0;
+}
+
+export function setState(newStatus) {
+  state.status = newStatus;
 }
 
 export function getState() {

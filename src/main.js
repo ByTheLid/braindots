@@ -58,21 +58,21 @@ function init() {
   input.initInput(canvasEl, {
     onDrawStart: (pt) => {
       // Don't draw if the game is over
-      if (gameState.getState().status !== 'PLAYING') return;
+      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
       activeDrawPoints = [pt];
     },
     onDrawMove: (pt, currentPoints) => {
-      if (gameState.getState().status !== 'PLAYING') return;
+      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
       activeDrawPoints = currentPoints;
     },
     onDrawEnd: (rawPoints) => {
       activeDrawPoints = null;
-      if (gameState.getState().status !== 'PLAYING') return;
+      if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
       
       if (rawPoints && rawPoints.length > 1) {
         const simplified = drawing.simplifyPath(rawPoints);
         if (simplified.length >= 2) {
-          const body = physics.createStaticBody(simplified, DRAWING.BODY_THICKNESS);
+          const body = physics.createDrawnBody(simplified, DRAWING.BODY_THICKNESS);
           if (body) {
             drawnBodies.push(body);
           }
@@ -84,6 +84,10 @@ function init() {
   // 5. Setup UI
   ui.initUI(() => {
     resetLevel();
+  }, () => {
+    gameState.setState('PLAYING');
+    physics.startPhysics();
+    ui.showStartButton(false);
   });
 
   // 6. Start Game Loop
@@ -107,11 +111,13 @@ function resetLevel() {
   physics.removeBodies(ballBody);
   ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
 
-  // 3. Reset state
+  // 3. Reset state and gravity
   gameState.resetState();
+  physics.stopPhysics();
 
-  // 4. Hide UI
+  // 4. Reset UI
   ui.showWinScreen(false);
+  ui.showStartButton(true);
 }
 
 // ─── Game Loop ──────────────────────────────────────────────
@@ -135,6 +141,8 @@ function gameLoop(time) {
       } else if (stateObj.status === 'LOST') {
         resetLevel();
       }
+  } else if (stateObj.status === 'SETUP') {
+      physics.stepEngine(safeDelta); // Step engine to allow dragging/drawing interactions if any, but gravity is 0
   }
 
   // Render

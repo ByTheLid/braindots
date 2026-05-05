@@ -11,9 +11,9 @@
 | **14** | V2 Architecture Refactoring (Frontend/Backend split) | ✅ Done |
 | **15** | SQLite Database & Backend API Setup | ✅ Done |
 | **16** | Admin Panel CRUD Interface | ✅ Done |
-| **17** | Delayed Start Mechanism (SETUP state & Start Button) | 🔨 Active |
-| **18** | Dynamic Drawn Lines | ⬜ Queued |
-| **19** | Flag Win Condition (Collision handling) | ⬜ Queued |
+| **17** | Delayed Start Mechanism (SETUP state & Start Button) | ✅ Done |
+| **18** | Dynamic Drawn Lines | ✅ Done |
+| **19** | Flag Win Condition (Collision handling) | 🔨 Active |
 | **20** | V2 Polish & Release | ⬜ Queued |
 
 ---

@@ -30,12 +30,26 @@ export function createWorld() {
   engine = Engine.create({
     gravity: {
       x: PHYSICS.GRAVITY_X,
-      y: PHYSICS.GRAVITY_Y,
+      y: 0, // Delayed start: no gravity initially
     },
   });
   world = engine.world;
 
   return { engine, world };
+}
+
+/**
+ * Restores the standard world gravity.
+ */
+export function startPhysics() {
+  if (engine) engine.gravity.y = PHYSICS.GRAVITY_Y;
+}
+
+/**
+ * Sets world gravity to 0 to pause falling.
+ */
+export function stopPhysics() {
+  if (engine) engine.gravity.y = 0;
 }
 
 /**
@@ -86,14 +100,13 @@ export function createPlatform(x, y, w, h, label = 'platform') {
 }
 
 /**
- * Convert an array of {x, y} vertices into a static physics body.
- * Uses a chain of small rectangles along the path segments
- * to create a reliable "thick line" collision body.
+ * Convert an array of {x, y} vertices into a DYNAMIC physics body.
+ * Uses a chain of small rectangles along the path segments.
  * @param {Array<{x: number, y: number}>} vertices — simplified path points
  * @param {number} thickness — line thickness for collision
- * @returns {Matter.Body} composite static body
+ * @returns {Matter.Body} composite dynamic body
  */
-export function createStaticBody(vertices, thickness = 12) {
+export function createDrawnBody(vertices, thickness = 12) {
   if (!vertices || vertices.length < 2) return null;
 
   const parts = [];
@@ -112,8 +125,10 @@ export function createStaticBody(vertices, thickness = 12) {
     const cy = (a.y + b.y) / 2;
 
     const segment = Bodies.rectangle(cx, cy, length, thickness, {
-      isStatic: true,
+      isStatic: false,
       angle,
+      density: 0.05,
+      friction: 0.8,
       label: 'drawn-segment',
     });
 
@@ -129,7 +144,9 @@ export function createStaticBody(vertices, thickness = 12) {
 
   const compound = Body.create({
     parts,
-    isStatic: true,
+    isStatic: false,
+    density: 0.05,
+    friction: 0.8,
     label: 'drawnBody',
   });
 

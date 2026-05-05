@@ -9,8 +9,9 @@
 /**
  * Initialize UI elements and bind events.
  * @param {Function} onRestartClick
+ * @param {Function} onStartClick
  */
-export function initUI(onRestartClick) {
+export function initUI(onRestartClick, onStartClick) {
   const btnRestart = document.getElementById('btn-restart');
   if (btnRestart) {
     btnRestart.addEventListener('click', (e) => {
@@ -18,6 +19,24 @@ export function initUI(onRestartClick) {
       e.preventDefault();
       onRestartClick();
     });
+  }
+
+  const btnStart = document.getElementById('btn-start');
+  if (btnStart) {
+    btnStart.addEventListener('click', (e) => {
+      e.preventDefault();
+      onStartClick();
+    });
+  }
+}
+
+export function showStartButton(show) {
+  const btnStart = document.getElementById('btn-start');
+  if (!btnStart) return;
+  if (show) {
+    btnStart.classList.remove('hidden');
+  } else {
+    btnStart.classList.add('hidden');
   }
 }
 

@@ -134,9 +134,18 @@
 | 16.3 | `src/admin.js` Fetch logic & DOM updates | /canvas-ui | ✅ |
 | 16.4 | Add link from index.html to Admin panel | /lead-architect | ✅ |
 
+## Phase 17: Delayed Start Mechanism
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 17.1 | Update `physics.js` (gravity 0 initially, start/stop functions) | /physics-engine | ✅ |
+| 17.2 | Make drawn lines dynamic (`isStatic: false`) | /physics-engine | ✅ |
+| 17.3 | Add START button to UI and style it | /ui-ux-designer | ✅ |
+| 17.4 | Add `SETUP` state to `game-state.js` | /lead-architect | ✅ |
+| 17.5 | Integrate `SETUP` -> `PLAYING` flow in `main.js` | /integration-agent | ✅ |
+
 ## Phase Dependency Diagram
 ```
 Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
 ```
 
-**Total tasks:** 54 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
+**Total tasks:** 59 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
