@@ -100,6 +100,42 @@ export function createPlatform(x, y, w, h, label = 'platform') {
 }
 
 /**
+ * Create a static flag (sensor) body.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} h
+ * @returns {Matter.Body}
+ */
+export function createFlag(x, y, w, h) {
+  const flag = Bodies.rectangle(x, y, w, h, {
+    isStatic: true,
+    isSensor: true,
+    label: 'flag',
+  });
+
+  Composite.add(world, flag);
+  return flag;
+}
+
+/**
+ * Setup global collision listeners.
+ * @param {Function} onFlagReached
+ */
+export function setupCollisions(onFlagReached) {
+  Matter.Events.on(engine, 'collisionStart', (event) => {
+    const pairs = event.pairs;
+    for (let i = 0; i < pairs.length; i++) {
+      const { bodyA, bodyB } = pairs[i];
+      if ((bodyA.label === 'ball' && bodyB.label === 'flag') ||
+          (bodyB.label === 'ball' && bodyA.label === 'flag')) {
+        onFlagReached();
+      }
+    }
+  });
+}
+
+/**
  * Convert an array of {x, y} vertices into a DYNAMIC physics body.
  * Uses a chain of small rectangles along the path segments.
  * @param {Array<{x: number, y: number}>} vertices — simplified path points

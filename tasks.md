@@ -143,9 +143,18 @@
 | 17.4 | Add `SETUP` state to `game-state.js` | /lead-architect | ✅ |
 | 17.5 | Integrate `SETUP` -> `PLAYING` flow in `main.js` | /integration-agent | ✅ |
 
+## Phase 19: Flag Win Condition
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 19.1 | Update `level.js` with flag data | /physics-engine | ✅ |
+| 19.2 | Add `createFlag` & `setupCollisions` to `physics.js` | /physics-engine | ✅ |
+| 19.3 | Remove velocity win logic from `game-state.js` | /lead-architect | ✅ |
+| 19.4 | Add `renderFlag` to `renderer.js` | /canvas-ui | ✅ |
+| 19.5 | Integrate flag spawning & collision callback in `main.js` | /integration-agent | ✅ |
+
 ## Phase Dependency Diagram
 ```
 Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
 ```
 
-**Total tasks:** 59 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
+**Total tasks:** 64 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)

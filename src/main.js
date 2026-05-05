@@ -20,6 +20,7 @@ import * as ui from './ui.js';
 
 // ─── State ──────────────────────────────────────────────────
 let ballBody = null;
+let flagBody = null;
 let platformBodies = [];
 let drawnBodies = [];
 let activeDrawPoints = null; // Current drawing preview points
@@ -52,7 +53,16 @@ function init() {
     platformBodies.push(platform);
   });
 
+  flagBody = physics.createFlag(levelData.flag.x, levelData.flag.y, levelData.flag.width, levelData.flag.height);
   ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
+
+  physics.setupCollisions(() => {
+    if (gameState.getState().status === 'PLAYING') {
+      gameState.setState('WON');
+      physics.stopPhysics(); // Stop physics so things don't keep falling chaotically
+      ui.showWinScreen(true);
+    }
+  });
 
   // 4. Setup Input
   input.initInput(canvasEl, {
@@ -148,6 +158,7 @@ function gameLoop(time) {
   // Render
   renderer.renderWorld({
     ball: ballBody,
+    flag: flagBody,
     platforms: platformBodies,
     drawnBodies: drawnBodies,
     currentPoints: activeDrawPoints,

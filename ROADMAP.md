@@ -13,8 +13,8 @@
 | **16** | Admin Panel CRUD Interface | ✅ Done |
 | **17** | Delayed Start Mechanism (SETUP state & Start Button) | ✅ Done |
 | **18** | Dynamic Drawn Lines | ✅ Done |
-| **19** | Flag Win Condition (Collision handling) | 🔨 Active |
-| **20** | V2 Polish & Release | ⬜ Queued |
+| **19** | Flag Win Condition (Collision handling) | ✅ Done |
+| **20** | V2 Polish & Release | 🔨 Active |
 
 ---
 

@@ -136,6 +136,40 @@ export function renderPlatforms(platforms) {
   }
 }
 
+// ─── Flag ────────────────────────────────────────────────────
+
+/**
+ * Render the flag body as a bright gold rectangle.
+ * @param {Matter.Body} flagBody
+ */
+export function renderFlag(flagBody) {
+  if (!flagBody) return;
+
+  const vertices = flagBody.vertices;
+  if (!vertices || vertices.length === 0) return;
+
+  ctx.beginPath();
+  ctx.moveTo(vertices[0].x, vertices[0].y);
+  for (let i = 1; i < vertices.length; i++) {
+    ctx.lineTo(vertices[i].x, vertices[i].y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#f1c40f'; // Bright gold
+  ctx.fill();
+  ctx.strokeStyle = '#f39c12';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Draw a simple "F" or "★" inside the flag
+  ctx.save();
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('★', flagBody.position.x, flagBody.position.y);
+  ctx.restore();
+}
+
 // ─── Drawn Shapes ──────────────────────────────────────────
 
 /**
@@ -247,14 +281,16 @@ function drawCenterText(text, color) {
  * Full render pass: clear → platforms → drawn shapes → ball → preview → UI.
  * @param {Object} params
  * @param {Matter.Body} params.ball — the ball body
+ * @param {Matter.Body} params.flag — the flag body
  * @param {Matter.Body[]} params.platforms — platform bodies
  * @param {Matter.Body[]} params.drawnBodies — user-drawn bodies
  * @param {Array<{x,y}>|null} params.currentPoints — active drawing preview
  * @param {{ status: string }|null} params.state — game state
  */
-export function renderWorld({ ball, platforms, drawnBodies, currentPoints, state }) {
+export function renderWorld({ ball, flag, platforms, drawnBodies, currentPoints, state }) {
   clearCanvas();
   renderPlatforms(platforms);
+  renderFlag(flag);
   renderDrawnShapes(drawnBodies);
   renderBall(ball);
   if (currentPoints) renderDrawingPreview(currentPoints);

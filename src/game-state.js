@@ -36,17 +36,4 @@ export function checkWinLoseCondition(ball, canvasHeight, deltaMs) {
     state.status = 'LOST';
     return;
   }
-
-  // Win condition
-  const vx = Math.abs(ball.velocity.x);
-  const vy = Math.abs(ball.velocity.y);
-
-  if (vx < GAMEPLAY.WIN_VELOCITY_THRESHOLD && vy < GAMEPLAY.WIN_VELOCITY_THRESHOLD) {
-    restTimerMs += deltaMs;
-    if (restTimerMs >= GAMEPLAY.WIN_REST_TIME_MS) {
-      state.status = 'WON';
-    }
-  } else {
-    restTimerMs = 0; // Reset timer if ball moves
-  }
 }

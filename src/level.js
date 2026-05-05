@@ -36,6 +36,12 @@ export function getLevelData() {
       x: BALL.SPAWN_X,
       y: BALL.SPAWN_Y,
     },
+    flag: {
+      x: rightX,
+      y: y - 50, // slightly above the right platform
+      width: 40,
+      height: 40
+    },
     platforms: [
       {
         x: leftX,
