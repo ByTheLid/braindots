@@ -17,10 +17,10 @@
 | 6 | Input System | ✅ Done | 2026-05-05 |
 | 7 | Drawing System | ✅ Done | 2026-05-05 |
 | 8 | Drawing Integration | ✅ Done | 2026-05-05 |
-| 9 | Win/Lose Logic | 🔨 Active | — |
-| 10 | UI State Rendering | ⬜ Queued | — |
-| 11 | Restart Button | ⬜ Queued | — |
-| 12 | Polish & Responsiveness | ⬜ Queued | — |
+| 9 | Win/Lose Logic | ✅ Done | 2026-05-05 |
+| 10 | UI State Rendering | ✅ Done | 2026-05-05 |
+| 11 | Restart Button | ✅ Done | 2026-05-05 |
+| 12 | Polish & Responsiveness | 🔨 Active | — |
 | 13 | Final Verification | ⬜ Queued | — |
 
 ---

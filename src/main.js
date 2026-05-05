@@ -6,7 +6,7 @@
  * - Runs the game loop (requestAnimationFrame)
  * - Wires input callbacks → drawing → physics
  *
- * Dependencies: config, physics, level, renderer, input, drawing
+ * Dependencies: config, physics, level, renderer, input, drawing, game-state, ui
  */
 
 import { CANVAS, DRAWING } from './config.js';
@@ -15,6 +15,8 @@ import * as level from './level.js';
 import * as renderer from './renderer.js';
 import * as input from './input.js';
 import * as drawing from './drawing.js';
+import * as gameState from './game-state.js';
+import * as ui from './ui.js';
 
 // ─── State ──────────────────────────────────────────────────
 let ballBody = null;
@@ -35,7 +37,6 @@ function init() {
   }
   renderer.initCanvas(canvasEl);
 
-  // Handle window resize
   window.addEventListener('resize', () => {
     renderer.resizeCanvas();
   });
@@ -46,25 +47,28 @@ function init() {
   // 3. Load Level Data
   const levelData = level.getLevelData();
 
-  // Spawn platforms
   levelData.platforms.forEach(p => {
     const platform = physics.createPlatform(p.x, p.y, p.width, p.height, p.label);
     platformBodies.push(platform);
   });
 
-  // Spawn ball
   ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
 
   // 4. Setup Input
   input.initInput(canvasEl, {
     onDrawStart: (pt) => {
+      // Don't draw if the game is over
+      if (gameState.getState().status !== 'PLAYING') return;
       activeDrawPoints = [pt];
     },
     onDrawMove: (pt, currentPoints) => {
+      if (gameState.getState().status !== 'PLAYING') return;
       activeDrawPoints = currentPoints;
     },
     onDrawEnd: (rawPoints) => {
       activeDrawPoints = null;
+      if (gameState.getState().status !== 'PLAYING') return;
+      
       if (rawPoints && rawPoints.length > 1) {
         const simplified = drawing.simplifyPath(rawPoints);
         if (simplified.length >= 2) {
@@ -77,10 +81,37 @@ function init() {
     }
   });
 
-  // 5. Start Game Loop
+  // 5. Setup UI
+  ui.initUI(() => {
+    resetLevel();
+  });
+
+  // 6. Start Game Loop
   requestAnimationFrame(gameLoop);
 
   console.log('[BrainDots] main.js — init complete, loop started');
+}
+
+// ─── Reset Level ────────────────────────────────────────────
+
+function resetLevel() {
+  // 1. Remove user-drawn bodies
+  physics.removeBodies(drawnBodies);
+  drawnBodies = [];
+  activeDrawPoints = null;
+
+  // 2. Reset ball position and velocity
+  const levelData = level.getLevelData();
+  const Matter = window.Matter; // Actually we shouldn't rely on window.Matter here if we import it in physics.
+  // Wait, to keep SRP we should let physics reset the ball or recreate it.
+  physics.removeBodies(ballBody);
+  ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
+
+  // 3. Reset state
+  gameState.resetState();
+
+  // 4. Hide UI
+  ui.showWinScreen(false);
 }
 
 // ─── Game Loop ──────────────────────────────────────────────
@@ -88,25 +119,33 @@ function init() {
 let lastTime = performance.now();
 
 function gameLoop(time) {
-  // Calculate delta
   const delta = time - lastTime;
   lastTime = time;
 
-  // 1. Step Physics
-  // Limit delta to prevent huge jumps if tab was inactive
   const safeDelta = Math.min(delta, 100);
-  physics.stepEngine(safeDelta);
+  
+  const stateObj = gameState.getState();
+  
+  if (stateObj.status === 'PLAYING') {
+      physics.stepEngine(safeDelta);
+      gameState.checkWinLoseCondition(ballBody, CANVAS.HEIGHT, safeDelta);
+      
+      if (stateObj.status === 'WON') {
+        ui.showWinScreen(true);
+      } else if (stateObj.status === 'LOST') {
+        resetLevel();
+      }
+  }
 
-  // 2. Render
+  // Render
   renderer.renderWorld({
     ball: ballBody,
     platforms: platformBodies,
     drawnBodies: drawnBodies,
     currentPoints: activeDrawPoints,
-    state: null, // Game state not yet implemented
+    state: null, // Canvas UI state is no longer used for win text, HTML is used.
   });
 
-  // 3. Next Frame
   requestAnimationFrame(gameLoop);
 }
 

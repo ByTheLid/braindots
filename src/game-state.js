@@ -5,10 +5,44 @@
  * - Track game status (playing, won, lost)
  * - Monitor win conditions (ball velocity < threshold for N seconds)
  * - Monitor lose conditions (ball below canvas)
- * - Exports: createGameState, checkWinCondition, checkLoseCondition,
- *            resetState, addDrawnBody
- *
- * Dependencies: config.js
  */
 
-// TODO: Phase 9 — implement game state management
+import { GAMEPLAY } from './config.js';
+
+let state = {
+  status: 'PLAYING', // 'PLAYING', 'WON', 'LOST'
+};
+
+let restTimerMs = 0;
+
+export function resetState() {
+  state.status = 'PLAYING';
+  restTimerMs = 0;
+}
+
+export function getState() {
+  return state;
+}
+
+export function checkWinLoseCondition(ball, canvasHeight, deltaMs) {
+  if (state.status !== 'PLAYING' || !ball) return;
+
+  // Lose condition
+  if (ball.position.y > GAMEPLAY.LOSE_Y_THRESHOLD) {
+    state.status = 'LOST';
+    return;
+  }
+
+  // Win condition
+  const vx = Math.abs(ball.velocity.x);
+  const vy = Math.abs(ball.velocity.y);
+
+  if (vx < GAMEPLAY.WIN_VELOCITY_THRESHOLD && vy < GAMEPLAY.WIN_VELOCITY_THRESHOLD) {
+    restTimerMs += deltaMs;
+    if (restTimerMs >= GAMEPLAY.WIN_REST_TIME_MS) {
+      state.status = 'WON';
+    }
+  } else {
+    restTimerMs = 0; // Reset timer if ball moves
+  }
+}

@@ -74,26 +74,26 @@
 ## Phase 9: Win/Lose Logic
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 9.1 | createGameState() — initial state | /lead-architect | ⬜ |
-| 9.2 | checkWinCondition() — velocity monitor + 1.5s timer | /lead-architect | ⬜ |
-| 9.3 | checkLoseCondition() — ball below canvas | /lead-architect | ⬜ |
-| 9.4 | addDrawnBody(state, body) — track drawn bodies | /lead-architect | ⬜ |
-| 9.5 | resetState(state) — for restart | /lead-architect | ⬜ |
-| 9.6 | Integrate win/lose checks into game loop | /lead-architect | ⬜ |
+| 9.1 | createGameState() — initial state | /lead-architect | ✅ |
+| 9.2 | checkWinCondition() — velocity monitor + 1.5s timer | /lead-architect | ✅ |
+| 9.3 | checkLoseCondition() — ball below canvas | /lead-architect | ✅ |
+| 9.4 | addDrawnBody(state, body) — track drawn bodies | /lead-architect | ✅ |
+| 9.5 | resetState(state) — for restart | /lead-architect | ✅ |
+| 9.6 | Integrate win/lose checks into game loop | /lead-architect | ✅ |
 
 ## Phase 10: UI State Rendering
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 10.1 | renderUI(ctx, state) — "LEVEL COMPLETED!" / "LEVEL FAILED" | /canvas-ui | ⬜ |
-| 10.2 | Add renderUI to game loop | /lead-architect | ⬜ |
-| 10.3 | CHECKPOINT: fully playable version | — | ⬜ |
+| 10.1 | renderUI(ctx, state) — "LEVEL COMPLETED!" / "LEVEL FAILED" | /canvas-ui | ✅ |
+| 10.2 | Add renderUI to game loop | /lead-architect | ✅ |
+| 10.3 | CHECKPOINT: fully playable version | — | ✅ |
 
 ## Phase 11: Restart Button
 | # | Task | Agent | Status |
 |---|------|-------|--------|
 | 11.1 | DOM restart button (already in index.html) | /canvas-ui | ✅ |
 | 11.2 | Style restart button (already in style.css) | /canvas-ui | ✅ |
-| 11.3 | Restart handler: clear bodies, recreate ball, reset state | /lead-architect | ⬜ |
+| 11.3 | Restart handler: clear bodies, recreate ball, reset state | /lead-architect | ✅ |
 
 ## Phase 12: Polish & Responsiveness
 | # | Task | Agent | Status |
