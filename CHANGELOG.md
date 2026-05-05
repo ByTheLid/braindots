@@ -1,6 +1,6 @@
 # Changelog — Brain Dots Physics Puzzle
 
-## [1.0.0-MVP] - 2026-05-05
+## [0.1.0-MVP] - 2026-05-05
 
 ### 🚀 MVP Release
 This release marks the successful completion of the Brain Dots MVP, fully implementing the core physics puzzle loop as planned.

@@ -1,70 +1,50 @@
-# Architecture — BrainDots Physics Puzzle
+# Architecture — BrainDots v2.0 (Full-Stack)
 
 ## Tech Stack
 | Layer | Tech | Purpose |
 |-------|------|---------|
-| Build | Vite | Dev server, HMR, bundling |
-| Physics | Matter.js (npm) | Physics engine |
+| Backend | Node.js + Express (или встроенный HTTP) | API для уровней и админки |
+| Database | SQLite | Хранение данных уровней (coords, platforms, flag) |
+| Frontend Build | Vite | Dev server, HMR, bundling |
+| Physics | Matter.js | Physics engine (gravity, dynamic bodies, collisions) |
 | Render | HTML5 Canvas API | Custom rendering |
-| UI | Vanilla HTML/CSS/JS | Buttons, overlays |
+| UI | Vanilla HTML/CSS/JS | Buttons (Restart, Start), Admin Panel DOM |
 
-## File Structure
+## Folder Structure
 ```
-src/
-├── main.js        # Entry point, game loop orchestrator
-├── config.js      # All constants (leaf module, no deps)
-├── physics.js     # Matter.js world, bodies, collisions
-├── renderer.js    # Canvas drawing only
-├── input.js       # Pointer events only (no project deps)
-├── drawing.js     # Path math, Douglas-Peucker simplification
-├── level.js       # Level geometry definition
-└── game-state.js  # Win/Lose logic, game status
+project/
+├── server/
+│   ├── index.js        # Backend API server
+│   ├── database.js     # SQLite connection & queries
+│   └── routes.js       # API endpoints (GET /levels, POST /levels)
+├── src/
+│   ├── admin/          # Admin UI logic
+│   ├── game/           # Game logic
+│   │   ├── main.js       # Game orchestrator
+│   │   ├── config.js     # Constants
+│   │   ├── physics.js    # Matter.js wrapper (Handles SETUP -> PLAYING gravity switch)
+│   │   ├── renderer.js   # Canvas drawing
+│   │   ├── input.js      # Pointer events
+│   │   ├── drawing.js    # Path math (Now spawns dynamic lines)
+│   │   ├── game-state.js # State manager (SETUP, PLAYING, WON, LOST)
+│   │   └── ui.js         # UI DOM logic (Start button, restart)
 ```
 
-## Module Responsibilities (SRP)
+## V2 Mechanics Implementation Details
 
-### config.js — Constants
-Exports: CANVAS, PHYSICS, BALL, PLATFORM, DRAWING, WIN_CONDITIONS, COLORS. No dependencies.
+### 1. Delayed Start Mechanism (`game-state.js` & `physics.js`)
+- **Initial State (`SETUP`):** When a level loads, `game-state.js` sets status to `SETUP`.
+- **Physics Behavior:** `physics.js` sets the `engine.gravity.y = 0` (or marks bodies as static temporarily).
+- **Start Button:** `ui.js` exposes a "Start" button. Clicking it changes state to `PLAYING`.
+- **Activation:** On transition to `PLAYING`, `physics.js` restores `gravity.y = PHYSICS.GRAVITY_Y`.
 
-### physics.js — Matter.js World (Agent: /physics-engine)
-Exports: createWorld, createBall, createStaticBody, createPlatform, removeBodies, getAllBodies, stepEngine.
-Deps: config.js. FORBIDDEN: Canvas, DOM, input.
+### 2. Dynamic Drawn Lines
+- When paths are drawn in the `SETUP` state, they are created by `physics.js` with density/friction but are kept from falling because gravity is 0 (or explicitly converted to dynamic bodies when Start is clicked).
 
-### renderer.js — Canvas Rendering (Agent: /canvas-ui)
-Exports: initCanvas, clearCanvas, renderBall, renderPlatforms, renderDrawnShapes, renderDrawingPreview, renderUI.
-Deps: config.js. FORBIDDEN: Matter.js API, body creation, input.
+### 3. Flag Win Condition
+- `physics.js` sets up collision event listeners (`Matter.Events.on(engine, 'collisionStart', ...)`).
+- If `ball` body collides with `flag` body, `game-state.js` is notified to change state to `WON`.
 
-### input.js — Pointer Events (Agent: /canvas-ui)
-Exports: initInput(canvas, { onDrawStart, onDrawMove, onDrawEnd }).
-Deps: none (DOM only). FORBIDDEN: physics, canvas drawing.
-
-### drawing.js — Path Building
-Exports: startPath, addPoint, finishPath, getCurrentPoints, simplifyPath.
-Deps: config.js. Pure math, no side effects.
-
-### level.js — Level Definition
-Exports: getLevelData() → { ballSpawn, platforms[] }. Deps: config.js.
-
-### game-state.js — Game State
-Exports: createGameState, checkWinCondition, checkLoseCondition, resetState, addDrawnBody.
-Deps: config.js.
-
-### main.js — Orchestrator
-Imports ALL modules. Runs init + game loop. The ONLY module that wires everything together.
-
-## Dependency Graph
-All modules depend ONLY on config.js. Only main.js imports everything.
-
-## Agent-Module Mapping
-| Module | Agent |
-|--------|-------|
-| config.js | /lead-architect |
-| physics.js | /physics-engine |
-| renderer.js, input.js, index.html, style.css | /canvas-ui |
-| drawing.js, level.js, game-state.js, main.js | /lead-architect |
-
-## Principles: DRY, SRP, KISS
-- All constants in config.js only
-- Each module has ONE responsibility
-- No classes unless needed; plain ES6 modules
-- No deps besides Matter.js
+### 4. Database & API
+- The frontend `level.js` (or an api service) fetches level data from `/api/levels/:id` instead of using hardcoded JSON.
+- Admin panel uses REST API to create/update SQLite records.
