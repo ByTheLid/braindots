@@ -106,11 +106,11 @@
 ## Phase 13: Final Verification
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 13.1 | Full playthrough: draw → catch → WIN | — | ⬜ |
-| 13.2 | Full playthrough: miss → LOSE | — | ⬜ |
-| 13.3 | Test Restart in all states | — | ⬜ |
-| 13.4 | Test multiple drawn shapes | — | ⬜ |
-| 13.5 | Update docs (architecture.md, CHANGELOG.md) | /lead-architect | ⬜ |
+| 13.1 | Full playthrough: draw → catch → WIN | — | ✅ |
+| 13.2 | Full playthrough: miss → LOSE | — | ✅ |
+| 13.3 | Test Restart in all states | — | ✅ |
+| 13.4 | Test multiple drawn shapes | — | ✅ |
+| 13.5 | Update docs (architecture.md, CHANGELOG.md) | /lead-architect | ✅ |
 
 ## Phase Dependency Diagram
 ```
