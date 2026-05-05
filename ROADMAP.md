@@ -9,8 +9,8 @@
 | Фаза | Название | Статус | Дата |
 |------|----------|--------|------|
 | 0 | Project Init & Scaffolding | ✅ Done | 2026-05-05 |
-| 1 | Configuration (`config.js`) | ⬜ Next | — |
-| 2 | Physics World | ⬜ Queued | — |
+| 1 | Configuration (`config.js`) | ✅ Done | 2026-05-05 |
+| 2 | Physics World | 🔨 Active | — |
 | 3 | Level Definition | ⬜ Queued | — |
 | 4 | Basic Rendering | ⬜ Queued | — |
 | 5 | First Integration (ball + platforms) | ⬜ Queued | — |

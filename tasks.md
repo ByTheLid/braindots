@@ -15,7 +15,7 @@
 ## Phase 1: Configuration
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 1.1 | Write config.js with all constants | /lead-architect | ⬜ |
+| 1.1 | Write config.js with all constants | /lead-architect | ✅ |
 
 ## Phase 2: Physics World
 | # | Task | Agent | Status |
