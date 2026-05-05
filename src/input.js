@@ -12,8 +12,7 @@
 
 import { getScale } from './renderer.js';
 
-let isDrawing = false;
-let currentPoints = [];
+let startPoint = null;
 
 /**
  * Initialize input listeners on the canvas.
@@ -25,41 +24,28 @@ let currentPoints = [];
  */
 export function initInput(canvas, { onDrawStart, onDrawMove, onDrawEnd }) {
   canvas.addEventListener('pointerdown', (e) => {
-    isDrawing = true;
     const pt = getPoint(e, canvas);
-    currentPoints = [pt];
-    if (onDrawStart) onDrawStart(pt);
+    if (!startPoint) {
+      startPoint = pt;
+      if (onDrawStart) onDrawStart(pt);
+    } else {
+      const finalPoint = pt;
+      const initial = startPoint;
+      startPoint = null;
+      if (onDrawEnd) onDrawEnd(initial, finalPoint);
+    }
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!isDrawing) return;
+    if (!startPoint) return;
     const pt = getPoint(e, canvas);
-    currentPoints.push(pt);
-    if (onDrawMove) onDrawMove(pt, currentPoints);
-  });
-
-  canvas.addEventListener('pointerup', (e) => {
-    if (!isDrawing) return;
-    isDrawing = false;
-    const finalPoints = [...currentPoints];
-    currentPoints = [];
-    if (onDrawEnd) onDrawEnd(finalPoints);
+    if (onDrawMove) onDrawMove(startPoint, pt);
   });
 
   // Cancel drawing if pointer leaves canvas or is canceled
   canvas.addEventListener('pointercancel', () => {
-    isDrawing = false;
-    currentPoints = [];
-    if (onDrawEnd) onDrawEnd([]);
-  });
-
-  canvas.addEventListener('pointerleave', () => {
-    if (isDrawing) {
-      isDrawing = false;
-      const finalPoints = [...currentPoints];
-      currentPoints = [];
-      if (onDrawEnd) onDrawEnd(finalPoints);
-    }
+    startPoint = null;
+    if (onDrawEnd) onDrawEnd(null, null);
   });
 }
 

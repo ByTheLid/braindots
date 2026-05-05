@@ -1,7 +1,8 @@
 # BrainDots v2.0 Vision & Plan
 
-## 1. Dynamic Drawn Lines
+## 1. Dynamic Drawn Lines (Point-to-Point)
 Drawn lines will no longer be strictly static. They will be spawned as dynamic bodies (affected by gravity) or become dynamic once the game starts, allowing them to fall, swing, or act as moving bridges.
+*Update: The drawing mechanic is now "Point-to-Point" instead of freehand. Players click/tap once to set the start point, move to preview the line, and click again to set the end point. Intersection blocking (Raycasting) prevents drawing through existing solid objects.*
 
 ## 2. New Win Condition (Flag System)
 The win condition based on the ball resting for 1.5 seconds is removed. Instead, a "Flag" (target body/area) will be placed in the level. The player wins immediately when the ball collides with the Flag.

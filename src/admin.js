@@ -136,11 +136,11 @@ resetForm();
 loadLevels();
 
 // Debug Settings
-const debugToggle = document.getElementById('debug-joints-toggle');
+const debugToggle = document.getElementById('debug-wireframes-toggle');
 if (debugToggle) {
-  const current = localStorage.getItem('debug_showJoints');
-  debugToggle.checked = current === null ? true : current === 'true';
+  const current = localStorage.getItem('debug_showWireframes');
+  debugToggle.checked = current === 'true';
   debugToggle.addEventListener('change', (e) => {
-    localStorage.setItem('debug_showJoints', e.target.checked);
+    localStorage.setItem('debug_showWireframes', e.target.checked);
   });
 }

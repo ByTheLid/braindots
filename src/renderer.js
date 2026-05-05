@@ -173,51 +173,28 @@ export function renderFlag(flagBody) {
 // ─── Drawn Shapes ──────────────────────────────────────────
 
 /**
- * Render user-drawn static bodies with white fill, blue stroke, and vertex dots.
+ * Render user-drawn static bodies with white fill and blue stroke.
  * @param {Matter.Body[]} drawnBodies
  */
 export function renderDrawnShapes(drawnBodies) {
-  // Read debug setting (defaults to true if not set)
-  const debugJointsRaw = localStorage.getItem('debug_showJoints');
-  const showJoints = debugJointsRaw === null ? true : debugJointsRaw === 'true';
-
   for (const body of drawnBodies) {
-    // Handle compound bodies (multiple parts)
-    const partsToRender = body.parts.length > 1
-      ? body.parts.slice(1) // skip the parent reference at index 0
-      : body.parts;
+    const verts = body.vertices;
+    if (!verts || verts.length === 0) continue;
 
-    for (const part of partsToRender) {
-      const verts = part.vertices;
-      if (!verts || verts.length === 0) continue;
-
-      // Fill
-      ctx.beginPath();
-      ctx.moveTo(verts[0].x, verts[0].y);
-      for (let i = 1; i < verts.length; i++) {
-        ctx.lineTo(verts[i].x, verts[i].y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = COLORS.DRAW_FILL;
-      ctx.fill();
-
-      // Stroke
-      ctx.strokeStyle = COLORS.DRAW_STROKE;
-      ctx.lineWidth = DRAWING.STROKE_WIDTH;
-      ctx.stroke();
+    // Fill
+    ctx.beginPath();
+    ctx.moveTo(verts[0].x, verts[0].y);
+    for (let i = 1; i < verts.length; i++) {
+      ctx.lineTo(verts[i].x, verts[i].y);
     }
+    ctx.closePath();
+    ctx.fillStyle = COLORS.DRAW_FILL;
+    ctx.fill();
 
-    if (showJoints) {
-      // Draw vertex dots on top of all parts, but much smaller
-      for (const part of partsToRender) {
-        for (const v of part.vertices) {
-          ctx.beginPath();
-          ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS * 0.5, 0, Math.PI * 2);
-          ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
-          ctx.fill();
-        }
-      }
-    }
+    // Stroke
+    ctx.strokeStyle = COLORS.DRAW_STROKE;
+    ctx.lineWidth = DRAWING.STROKE_WIDTH;
+    ctx.stroke();
   }
 }
 
@@ -225,17 +202,17 @@ export function renderDrawnShapes(drawnBodies) {
 
 /**
  * Render a preview line while the user is actively drawing.
- * @param {Array<{x: number, y: number}>} points — current path points
+ * @param {Object} pointsInfo
  */
-export function renderDrawingPreview(points) {
-  if (!points || points.length < 2) return;
+export function renderDrawingPreview(pointsInfo) {
+  if (!pointsInfo) return;
+  const { start, end, isValid } = pointsInfo;
 
   ctx.beginPath();
-  ctx.moveTo(points[0].x, points[0].y);
-  for (let i = 1; i < points.length; i++) {
-    ctx.lineTo(points[i].x, points[i].y);
-  }
-  ctx.strokeStyle = COLORS.DRAW_PREVIEW;
+  ctx.moveTo(start.x, start.y);
+  ctx.lineTo(end.x, end.y);
+  
+  ctx.strokeStyle = isValid ? COLORS.DRAW_PREVIEW : 'rgba(255, 0, 0, 0.5)';
   ctx.lineWidth = DRAWING.LINE_WIDTH;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -300,4 +277,28 @@ export function renderWorld({ ball, flag, platforms, drawnBodies, currentPoints,
   renderBall(ball);
   if (currentPoints) renderDrawingPreview(currentPoints);
   if (state) renderUI(state);
+
+  // Global Debug Toggle for Physics Wireframes
+  const debugWireframesRaw = localStorage.getItem('debug_showWireframes');
+  const showWireframes = debugWireframesRaw === 'true';
+
+  if (showWireframes) {
+    const allBodies = [...platforms, ball, flag, ...drawnBodies].filter(Boolean);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255, 0, 255, 0.8)'; // Magenta outline
+    
+    for (const b of allBodies) {
+      const parts = b.parts.length > 1 ? b.parts.slice(1) : b.parts;
+      for (const part of parts) {
+        if (!part.vertices || part.vertices.length === 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(part.vertices[0].x, part.vertices[0].y);
+        for (let i = 1; i < part.vertices.length; i++) {
+          ctx.lineTo(part.vertices[i].x, part.vertices[i].y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+  }
 }

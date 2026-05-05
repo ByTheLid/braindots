@@ -81,22 +81,19 @@ function startGameAfterLevelSelect() {
       if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
       activeDrawPoints = [pt];
     },
-    onDrawMove: (pt, currentPoints) => {
+    onDrawMove: (startPt, currentPt) => {
       if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
-      activeDrawPoints = currentPoints;
+      const isValid = physics.isLineValid(startPt, currentPt);
+      activeDrawPoints = { start: startPt, end: currentPt, isValid };
     },
-    onDrawEnd: (rawPoints) => {
+    onDrawEnd: (startPt, endPt) => {
       activeDrawPoints = null;
       if (gameState.getState().status === 'WON' || gameState.getState().status === 'LOST') return;
+      if (!startPt || !endPt) return;
       
-      if (rawPoints && rawPoints.length > 1) {
-        const simplified = drawing.simplifyPath(rawPoints);
-        if (simplified.length >= 2) {
-          const body = physics.createDrawnBody(simplified, DRAWING.BODY_THICKNESS);
-          if (body) {
-            drawnBodies.push(body);
-          }
-        }
+      if (physics.isLineValid(startPt, endPt)) {
+        const body = physics.createDrawnBody(startPt, endPt, DRAWING.BODY_THICKNESS);
+        if (body) drawnBodies.push(body);
       }
     }
   });

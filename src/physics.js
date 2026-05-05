@@ -15,7 +15,7 @@ import Matter from 'matter-js';
 import decomp from 'poly-decomp';
 import { PHYSICS, BALL, PLATFORM, CANVAS } from './config.js';
 
-const { Engine, World, Bodies, Body, Composite, Common } = Matter;
+const { Engine, World, Bodies, Body, Composite, Common, Query } = Matter;
 Common.setDecomp(decomp);
 
 // ─── Module state (private) ────────────────────────────────
@@ -139,85 +139,54 @@ export function setupCollisions(onFlagReached) {
   });
 }
 
-function getThickLineVertices(points, thickness) {
-  const half = thickness / 2;
-  const top = [], bottom = [];
-  for (let i = 0; i < points.length; i++) {
-    const p = points[i];
-    let prev = points[i - 1] || p;
-    let next = points[i + 1] || p;
-    if (i === 0) prev = { x: p.x - (next.x - p.x), y: p.y - (next.y - p.y) };
-    if (i === points.length - 1) next = { x: p.x + (p.x - prev.x), y: p.y + (p.y - prev.y) };
-    
-    const dx = next.x - prev.x;
-    const dy = next.y - prev.y;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    const nx = -dy / len * half;
-    const ny = dx / len * half;
-    
-    top.push({ x: p.x + nx, y: p.y + ny });
-    bottom.unshift({ x: p.x - nx, y: p.y - ny });
-  }
-  return [...top, ...bottom];
+/**
+ * Checks if a line between two points intersects with any solid bodies.
+ * @param {{x: number, y: number}} startPoint
+ * @param {{x: number, y: number}} endPoint
+ * @returns {boolean} true if valid (no collisions)
+ */
+export function isLineValid(startPoint, endPoint) {
+  const allBodies = Composite.allBodies(world);
+  // Only check against solid bodies (ball, platforms, drawn bodies). 
+  // Ignore sensors like the flag.
+  const solidBodies = allBodies.filter(b => !b.isSensor);
+  const collisions = Query.ray(solidBodies, startPoint, endPoint);
+  return collisions.length === 0;
 }
 
 /**
- * Convert an array of {x, y} vertices into a DYNAMIC physics body.
- * Uses a single body from vertices for stability.
- * @param {Array<{x: number, y: number}>} vertices — simplified path points
+ * Create a single rectangular dynamic body for a drawn line.
+ * @param {{x: number, y: number}} startPoint
+ * @param {{x: number, y: number}} endPoint
  * @param {number} thickness — line thickness for collision
- * @returns {Matter.Body} composite dynamic body
+ * @returns {Matter.Body} dynamic body
  */
-export function createDrawnBody(vertices, thickness = 12) {
-  if (!vertices || vertices.length < 2) return null;
+export function createDrawnBody(startPoint, endPoint, thickness = 12) {
+  if (!startPoint || !endPoint) return null;
 
-  const parts = [];
+  const dx = endPoint.x - startPoint.x;
+  const dy = endPoint.y - startPoint.y;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  if (length < 1) return null;
+
+  const angle = Math.atan2(dy, dx);
+  const cx = (startPoint.x + endPoint.x) / 2;
+  const cy = (startPoint.y + endPoint.y) / 2;
+
   const group = Body.nextGroup(true); // Non-colliding group for this specific line
 
-  for (let i = 0; i < vertices.length - 1; i++) {
-    const a = vertices[i];
-    const b = vertices[i + 1];
-
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    if (length < 1) continue;
-
-    const angle = Math.atan2(dy, dx);
-    const cx = (a.x + b.x) / 2;
-    const cy = (a.y + b.y) / 2;
-
-    const segment = Bodies.rectangle(cx, cy, length, thickness, {
-      isStatic: false,
-      angle,
-      density: 0.05,
-      friction: 0.8,
-      collisionFilter: { group },
-      chamfer: { radius: thickness / 2 },
-      label: 'drawn-segment',
-    });
-
-    parts.push(segment);
-  }
-
-  if (parts.length === 0) return null;
-
-  if (parts.length === 1) {
-    Composite.add(world, parts[0]);
-    return parts[0];
-  }
-
-  const compound = Body.create({
-    parts,
+  const body = Bodies.rectangle(cx, cy, length, thickness, {
     isStatic: false,
+    angle,
     density: 0.05,
     friction: 0.8,
     collisionFilter: { group },
+    chamfer: { radius: thickness / 2 },
     label: 'drawnBody',
   });
 
-  Composite.add(world, compound);
-  return compound;
+  Composite.add(world, body);
+  return body;
 }
 
 /**
