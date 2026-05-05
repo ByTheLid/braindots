@@ -3,145 +3,419 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brain Dots - Admin Panel</title>
+  <title>Brain Dots — Admin Dashboard</title>
   <link rel="icon" href="data:," />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #22223a;
+      --bg-input: #2a2a48;
+      --accent: #6c63ff;
+      --accent-hover: #5a52e0;
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --gold: #f1c40f;
+      --blue: #3498db;
+      --purple: #8e44ad;
+      --text-primary: #e8e8f0;
+      --text-secondary: #9a9ab5;
+      --border: #333360;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background-color: #f4f6f9;
-      color: #333;
-      margin: 0;
-      padding: 20px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
     }
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+
+    /* ─── Layout ─── */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr 320px;
+      grid-template-rows: 56px 1fr;
+      height: 100vh;
+      gap: 0;
     }
-    header {
+
+    /* ─── Top Bar ─── */
+    .topbar {
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .topbar a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+    .topbar a:hover { color: var(--accent); }
+
+    /* ─── Left Sidebar ─── */
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
     }
-    a {
-      color: #3498db;
-      text-decoration: none;
+    .sidebar-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
     }
-    a:hover {
-      text-decoration: underline;
+
+    #btn-new-level {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
     }
-    .grid {
+    #btn-new-level:hover { background: var(--accent-hover); }
+
+    #levels-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px;
+    }
+
+    #levels-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    #levels-list li:hover { background: var(--bg-card); }
+    #levels-list li.active { background: var(--accent); color: #fff; }
+
+    .actions { display: flex; gap: 4px; }
+    .actions button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .actions button:hover { background: var(--bg-input); color: var(--text-primary); }
+    .actions button.danger { border-color: var(--red); color: var(--red); }
+    .actions button.danger:hover { background: var(--red); color: #fff; }
+
+    /* ─── Center (Canvas) ─── */
+    .editor-center {
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    #admin-canvas {
+      background: #5cd6ff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 96px);
+      cursor: crosshair;
+    }
+
+    /* ─── Right Panel ─── */
+    .panel-right {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .panel-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+
+    .panel-section h3 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* ─── Level Info ─── */
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+
+    /* ─── Editor Tools ─── */
+    .tool-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 8px;
     }
-    .card {
-      border: 1px solid #ddd;
-      padding: 15px;
-      border-radius: 4px;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 8px;
-      margin-bottom: 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-sizing: border-box;
-      font-family: monospace;
-    }
-    button {
-      padding: 8px 12px;
-      background: #27ae60;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button.danger {
-      background: #e74c3c;
-    }
-    button:hover {
-      opacity: 0.9;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-    }
-    li {
+
+    .tool-btn {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-    }
-    .actions button {
-      margin-left: 5px;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
       font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
     }
+    .tool-btn:hover { border-color: var(--accent); background: var(--bg-input); }
+    .tool-btn .icon { font-size: 16px; }
+
+    .tool-btn.platform { border-color: var(--purple); }
+    .tool-btn.platform:hover { background: rgba(142,68,173,0.15); }
+    .tool-btn.flag { border-color: var(--gold); }
+    .tool-btn.flag:hover { background: rgba(241,196,15,0.15); }
+    .tool-btn.ball { border-color: var(--blue); }
+    .tool-btn.ball:hover { background: rgba(52,152,219,0.15); }
+    .tool-btn.del-plat { border-color: var(--red); }
+    .tool-btn.del-plat:hover { background: rgba(231,76,60,0.15); }
+
+    /* ─── Code Editor (Collapsible) ─── */
+    .collapsible-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .collapsible-header .arrow {
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: transform 0.2s;
+    }
+    .collapsible-header.open .arrow { transform: rotate(180deg); }
+
+    .code-editor {
+      width: 100%;
+      min-height: 180px;
+      max-height: 300px;
+      padding: 10px;
+      background: #0d0d1a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #a8e6a3;
+      font-size: 12px;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      resize: vertical;
+      outline: none;
+      margin-top: 8px;
+    }
+    .code-editor:focus { border-color: var(--accent); }
+
+    /* ─── Action Bar ─── */
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 10px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 10px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+    /* ─── Debug Settings ─── */
+    .debug-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .debug-toggle input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+    .debug-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Brain Dots Admin</h1>
+  <div class="dashboard">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <h1>🧠 Brain Dots — Level Editor</h1>
       <a href="/">← Back to Game</a>
-    </header>
+    </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Level Editor</h2>
-        <form id="level-form">
-          <input type="hidden" id="level-id" />
-          <label>Name:</label>
-          <input type="text" id="level-name" required placeholder="e.g. Level 1" />
-          
-          <div style="display: flex; gap: 10px; margin-bottom: 15px; margin-top: 10px;">
-            <button type="button" onclick="document.getElementById('tab-code').style.display='block'; document.getElementById('tab-visual').style.display='none';">Code Editor</button>
-            <button type="button" onclick="document.getElementById('tab-code').style.display='none'; document.getElementById('tab-visual').style.display='block';" style="background: #34495e;">Visual Editor</button>
-          </div>
-
-          <div id="tab-code">
-            <label>Level Data (JSON):</label>
-            <textarea id="level-data" rows="10" required placeholder='{"ballSpawn": {"x": 200, "y": 50}, "flag": {"x": 200, "y": 600}, "platforms": []}'></textarea>
-          </div>
-
-          <div id="tab-visual" style="display: none;">
-            <div style="margin-bottom: 10px; display: flex; gap: 5px;">
-              <button type="button" style="background: #8e44ad;">+ Platform</button>
-              <button type="button" style="background: #f1c40f; color: #000;">Set Flag</button>
-              <button type="button" style="background: #3498db;">Set Ball</button>
-            </div>
-            <canvas id="admin-canvas" width="400" height="400" style="background: #5cd6ff; border: 1px solid #ccc; width: 100%; height: auto; display: block; border-radius: 4px;"></canvas>
-            <p style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">Visual Editor GUI is under construction (Phase 21).</p>
-          </div>
-          
-          <div style="display: flex; gap: 10px; margin-top: 15px;">
-            <button type="submit" id="btn-save">Save Level</button>
-            <button type="button" id="btn-cancel" style="background: #95a5a6;">Cancel</button>
-          </div>
-        </form>
+    <!-- Left Sidebar: Level List -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>Levels</h2>
+        <button id="btn-new-level">+ New</button>
       </div>
+      <ul id="levels-list">
+        <li>Loading...</li>
+      </ul>
+    </div>
 
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-        <div class="card">
-          <h2>Levels List</h2>
-          <ul id="levels-list">
-            <li>Loading...</li>
-          </ul>
+    <!-- Center: Visual Editor Canvas -->
+    <div class="editor-center">
+      <canvas id="admin-canvas" width="400" height="700"></canvas>
+    </div>
+
+    <!-- Right Panel: Tools & Settings -->
+    <div class="panel-right">
+      <!-- Level Info -->
+      <form id="level-form">
+        <input type="hidden" id="level-id" />
+        <div class="panel-section">
+          <h3>Level Info</h3>
+          <div class="form-group">
+            <label for="level-name">Name</label>
+            <input type="text" id="level-name" class="form-input" required placeholder="e.g. Level 1" />
+          </div>
         </div>
-        
-        <div class="card">
-          <h2>Debug Settings</h2>
-          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-            <input type="checkbox" id="debug-wireframes-toggle" />
-            Show Physics Wireframes / Hitboxes
-          </label>
-          <p style="font-size: 12px; color: #7f8c8d; margin-top: 10px;">Toggle this to overlay wireframes on all physics bodies in the game. Saved to localStorage.</p>
+
+        <!-- Editor Tools -->
+        <div class="panel-section">
+          <h3>Editor Tools</h3>
+          <div class="tool-grid">
+            <button type="button" id="btn-add-platform" class="tool-btn platform"><span class="icon">▬</span> Platform</button>
+            <button type="button" id="btn-set-flag" class="tool-btn flag"><span class="icon">★</span> Flag</button>
+            <button type="button" id="btn-set-ball" class="tool-btn ball"><span class="icon">●</span> Ball</button>
+            <button type="button" id="btn-del-last-platform" class="tool-btn del-plat"><span class="icon">✕</span> Del Last</button>
+          </div>
         </div>
+
+        <!-- Code Editor (Collapsible) -->
+        <div class="panel-section">
+          <div class="collapsible-header" id="code-toggle">
+            <h3 style="margin-bottom:0;">JSON Code</h3>
+            <span class="arrow">▼</span>
+          </div>
+          <div id="code-editor-wrap" style="display: none;">
+            <textarea id="level-data" class="code-editor" required placeholder='{"ballSpawn": ..., "platforms": [...]}'></textarea>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <button type="submit" id="btn-save" class="btn-primary">💾 Save Level</button>
+          <button type="button" id="btn-cancel" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Debug Settings -->
+      <div class="panel-section">
+        <h3>Debug Settings</h3>
+        <label class="debug-toggle">
+          <input type="checkbox" id="debug-wireframes-toggle" />
+          Show Physics Wireframes
+        </label>
+        <p class="debug-hint">Overlay wireframes on all physics bodies in the game. Persisted via localStorage.</p>
       </div>
     </div>
   </div>

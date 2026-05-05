@@ -1,6 +1,7 @@
 {
   "name": "braindots",
-  "version": "0.0.0",
+  "version": "0.2.0",
+  "description": "A 2D physics-based puzzle game built with Matter.js and Node.js",
   "private": true,
   "type": "module",
   "scripts": {

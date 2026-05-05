@@ -5,6 +5,7 @@
  * - Initializes all modules
  * - Runs the game loop (requestAnimationFrame)
  * - Wires input callbacks → drawing → physics
+ * - Manages 60-second countdown timer
  *
  * Dependencies: config, physics, level, renderer, input, drawing, game-state, ui
  */
@@ -23,9 +24,55 @@ let ballBody = null;
 let flagBody = null;
 let platformBodies = [];
 let drawnBodies = [];
-let activeDrawPoints = null; // Current drawing preview points
+let activeDrawPoints = null;
 let canvasEl = null;
 let animationFrameId = null;
+
+// ─── Timer ──────────────────────────────────────────────────
+const TIMER_DURATION = 60; // seconds
+let timerRemaining = TIMER_DURATION;
+let timerEl = null;
+
+function resetTimer() {
+  timerRemaining = TIMER_DURATION;
+  updateTimerDisplay();
+  if (timerEl) {
+    timerEl.classList.remove('warning');
+    timerEl.classList.add('hidden');
+  }
+}
+
+function startTimer() {
+  timerRemaining = TIMER_DURATION;
+  if (timerEl) {
+    timerEl.classList.remove('hidden', 'warning');
+  }
+  updateTimerDisplay();
+}
+
+function tickTimer(deltaMs) {
+  timerRemaining -= deltaMs / 1000;
+  if (timerRemaining <= 0) {
+    timerRemaining = 0;
+    updateTimerDisplay();
+    gameState.setState('LOST');
+    return;
+  }
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  if (!timerEl) return;
+  const secs = Math.ceil(timerRemaining);
+  timerEl.textContent = secs;
+  if (secs <= 10 && !timerEl.classList.contains('warning')) {
+    timerEl.classList.add('warning');
+  } else if (secs > 10) {
+    timerEl.classList.remove('warning');
+  }
+}
+
+// ─── Cleanup ────────────────────────────────────────────────
 
 export function cleanupGame() {
   if (animationFrameId) {
@@ -40,6 +87,7 @@ export function cleanupGame() {
   flagBody = null;
   activeDrawPoints = null;
   input.resetInput();
+  resetTimer();
 }
 
 // ─── Initialization ─────────────────────────────────────────
@@ -54,6 +102,8 @@ async function init() {
     return;
   }
   renderer.initCanvas(canvasEl);
+  timerEl = document.getElementById('timer-display');
+  resetTimer();
 
   window.addEventListener('resize', () => {
     renderer.resizeCanvas();
@@ -90,6 +140,7 @@ async function init() {
       gameState.setState('PLAYING');
       physics.startPhysics();
       ui.showStartButton(false);
+      startTimer();
     },
     async () => {
       // Menu button clicked
@@ -129,8 +180,9 @@ function startGameAfterLevelSelect() {
   physics.setupCollisions(() => {
     if (gameState.getState().status === 'PLAYING') {
       gameState.setState('WON');
-      physics.stopPhysics(); // Stop physics so things don't keep falling chaotically
+      physics.stopPhysics();
       ui.showWinScreen(true);
+      if (timerEl) timerEl.classList.add('hidden');
     }
   });
 
@@ -165,15 +217,17 @@ function gameLoop(time) {
   
   if (stateObj.status === 'PLAYING') {
       physics.stepEngine(safeDelta);
+      tickTimer(safeDelta);
       gameState.checkWinLoseCondition(ballBody, CANVAS.HEIGHT, safeDelta);
       
       if (stateObj.status === 'WON') {
         ui.showWinScreen(true);
+        if (timerEl) timerEl.classList.add('hidden');
       } else if (stateObj.status === 'LOST') {
         resetLevel();
       }
   } else if (stateObj.status === 'SETUP') {
-      physics.stepEngine(safeDelta); // Step engine to allow dragging/drawing interactions if any, but gravity is 0
+      physics.stepEngine(safeDelta);
   }
 
   // Render
@@ -183,7 +237,7 @@ function gameLoop(time) {
     platforms: platformBodies,
     drawnBodies: drawnBodies,
     currentPoints: activeDrawPoints,
-    state: null, // Canvas UI state is no longer used for win text, HTML is used.
+    state: null,
   });
 
   animationFrameId = requestAnimationFrame(gameLoop);
