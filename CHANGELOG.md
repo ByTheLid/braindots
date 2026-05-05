@@ -1,36 +1,62 @@
-# Changelog — Brain Dots Physics Puzzle
+# Журнал Изменений — BrainDots
+
+## [0.2.0] - 2026-05-05
+
+### 🚀 Релиз Full-Stack Beta
+
+Полноценная полностековая версия с визуальным редактором, таймером и полной документацией.
+
+### ✨ Новые возможности
+- **Многоточечное рисование:** Замена системы «точка-точка» на многоточечную — можно рисовать ломаные линии, мосты и замкнутые фигуры (треугольники и т.д.)
+- **60-секундный таймер:** Обратный отсчёт запускается при нажатии «START». При ≤10 секундах — красная пульсация. При 0 — автоматический проигрыш.
+- **Визуальный редактор уровней:** Drag-and-drop перетаскивание платформ, мяча и флага на канвасе. Двусторонняя синхронизация с JSON-редактором.
+- **Инструменты редактора:** Кнопки «+ Platform», «Set Flag», «Set Ball», «Del Last» для быстрого создания элементов уровня.
+- **Полный редизайн админ-панели:** Профессиональный тёмный дашборд с левым сайдбаром, центральным канвасом и правой панелью инструментов.
+
+### 🐛 Исправления
+- **Утечка игрового цикла:** Исправлена критическая ошибка — `requestAnimationFrame` больше не создаёт множественные параллельные циклы при переключении уровней.
+- **Hard Reset:** Функция `cleanupGame()` полностью очищает физический мир, движок, массивы тел и состояние ввода.
+- **Рендеринг полых линий:** Замкнутые фигуры больше не заливаются сплошным цветом. Используется заливка тонких физических прямоугольников с пропуском convex hull (`parts[0]`).
+- **Синхронизация визуала и физики:** Нарисованные линии теперь рендерятся по реальным позициям физических тел, а не по статичным начальным координатам.
+- **Одиночные линии:** Исправлен баг исчезновения одиночных линий (проверка `startIndex`).
+- **Ошибка инициализации `ctx`:** Canvas и контекст объявляются до вызова `resetForm()`.
+- **Favicon 404:** Подавлена ошибка через `data:,` URI.
+
+### 📖 Документация
+- Создана полная техническая документация на русском языке (`docs/DOCUMENTATION.md`)
+- Создана дорожная карта (`docs/ROADMAP.md`)
+- Создано описание архитектуры (`docs/ARCHITECTURE.md`)
+- Рабочие файлы разработки перемещены в `archive/`
+
+### 🏗️ Архитектура
+- Строгое соблюдение SRP: физика, рендеринг, ввод, UI и состояние — полностью изолированные модули
+- `config.js` — единый источник истины для всех констант
+- `main.js` — единственный оркестратор, управляющий игровым циклом
+
+---
 
 ## [0.1.0-MVP] - 2026-05-05
 
-### 🚀 MVP Release
-This release marks the successful completion of the Brain Dots MVP, fully implementing the core physics puzzle loop as planned.
+### 🚀 Релиз MVP
+Первый успешный релиз Brain Dots MVP с полным игровым циклом физической головоломки.
 
-### ✨ Features
-- **Physics Engine Setup:**
-  - Integrated `Matter.js` with custom gravity and time step for realistic ball physics (Phase 2).
-  - Dynamic white ball with optimized bounce and friction properties.
-  - Static platforms defining the gameplay area (Phase 3).
-- **Custom Rendering Engine:**
-  - HTML5 Canvas renderer written from scratch (Phase 4).
-  - Clean separation from physics (strict SRP).
-  - Correct rendering of dynamic ball, static platforms, and user-drawn shapes.
-- **Drawing System (Core Mechanic):**
-  - Pointer event tracking system handling mouse and touch (Phase 6).
-  - Distance-based path simplification (Douglas-Peucker-style filtering) to prevent massive vertex counts (Phase 7).
-  - Conversion of drawn paths into robust, static compound physics bodies to prevent clipping at high speeds (Phase 8).
-  - Aesthetic replication of original Brain Dots (white fill, blue thick stroke, blue joint vertices).
-- **Game State & UI Loop:**
-  - Track states (`PLAYING`, `WON`, `LOST`) based on ball velocity and position (Phase 9).
-  - UI Overlay system built with HTML/CSS overlaying the canvas (Phase 10).
-  - Fully functional `Restart` logic clearing lines and resetting the ball (Phase 11).
-- **Responsiveness & Polish:**
-  - Window resize handler for dynamic scaling (Phase 12).
-  - Touch action blocking to prevent mobile browser scroll/zoom while drawing.
-  - Centered layout using Flexbox.
-
-### 🏗️ Architecture & Pipeline
-Strict adherence to our custom agent pipeline and architectural rules:
-1. **Separation of Concerns (SRP):** Physics (`physics.js`), UI DOM (`ui.js`), Drawing Math (`drawing.js`), and Rendering (`renderer.js`) are fully decoupled.
-2. **Single Source of Truth:** `config.js` drives all magic numbers (colors, physics params, dimensions).
-3. **Integration Hub:** `main.js` acts as the sole orchestrator, initializing components and running the `requestAnimationFrame` loop.
-4. **Agent Pipeline:** The project was developed seamlessly using specialized AI agents (`/lead-architect`, `/canvas-ui`, `/physics-engine`, `/ui-ux-designer`, `/integration-agent`, `/docs-manager`).
+### ✨ Возможности
+- **Настройка физического движка:**
+  - Интеграция `Matter.js` с кастомной гравитацией и шагом времени (Фаза 2)
+  - Динамический белый мяч с оптимизированными параметрами отскока и трения
+  - Статические платформы, определяющие игровую зону (Фаза 3)
+- **Кастомный рендерер:**
+  - HTML5 Canvas рендерер, написанный с нуля (Фаза 4)
+  - Чистое разделение от физики (строгий SRP)
+  - Корректная отрисовка мяча, платформ и нарисованных фигур
+- **Система рисования (основная механика):**
+  - Система отслеживания событий указателя для мыши и тач-экранов (Фаза 6)
+  - Упрощение путей на основе расстояния для предотвращения огромного количества вершин (Фаза 7)
+  - Конвертация нарисованных путей в составные физические тела (Фаза 8)
+- **Состояние игры и UI-цикл:**
+  - Отслеживание состояний (`PLAYING`, `WON`, `LOST`) на основе скорости и позиции мяча (Фаза 9)
+  - UI-оверлей на HTML/CSS поверх канваса (Фаза 10)
+  - Полнофункциональная логика рестарта (Фаза 11)
+- **Адаптивность:**
+  - Обработчик ресайза окна для динамического масштабирования (Фаза 12)
+  - Блокировка прокрутки/зума на мобильных устройствах

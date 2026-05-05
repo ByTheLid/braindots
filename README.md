@@ -1,65 +1,82 @@
-# 🧠 BrainDots — Physics Puzzle Game
+# 🧠 BrainDots — Физическая Головоломка
 
-A 2D physics-based puzzle game where players draw shapes to guide a ball to a target flag. Built with vanilla JavaScript, Matter.js, and a full-stack Node.js backend.
+2D физическая головоломка, в которой игроки рисуют фигуры, чтобы направить мяч к целевому флагу. Построена на чистом JavaScript, Matter.js и полностековом Node.js бэкенде.
 
-## ✨ Features
+## ✨ Возможности
 
-- **Multi-Point Drawing** — Click to place points and create lines, bridges, or closed shapes
-- **Real-Time Physics** — Drawn shapes are dynamic rigid bodies affected by gravity
-- **Intersection Blocking** — Raycasting prevents drawing through existing objects
-- **60-Second Timer** — Race against the clock to solve each puzzle
-- **Level Editor** — Admin Panel with visual drag-and-drop editor and JSON code editor
-- **REST API** — Full CRUD backend with SQLite database for level management
-- **Debug Wireframes** — Toggle physics hitbox overlays for development
+- **Многоточечное рисование** — кликайте, чтобы ставить точки и создавать линии, мосты или замкнутые фигуры
+- **Физика в реальном времени** — нарисованные фигуры — это динамические тела, подверженные гравитации
+- **Блокировка пересечений** — рейкастинг запрещает рисование сквозь существующие объекты
+- **60-секундный таймер** — решайте головоломку на время
+- **Редактор уровней** — админ-панель с визуальным drag-and-drop редактором и JSON-редактором кода
+- **REST API** — полный CRUD-бэкенд с SQLite базой данных для управления уровнями
+- **Дебаг-вайрфреймы** — переключатель для отображения хитбоксов физических тел
 
-## 🚀 Quick Start
+## 🚀 Быстрый Старт
 
-### Prerequisites
-- **Node.js** v18 or higher
-- **npm** v9 or higher
+### Требования
+- **Node.js** v18 или выше
+- **npm** v9 или выше
 
-### Installation
+### Установка
 
 ```bash
-# Clone the repository
+# Клонируйте репозиторий
 git clone <repo-url>
 cd braindots
 
-# Install dependencies
+# Установите зависимости
 npm install
 
-# Start development servers
+# Запустите сервера разработки
 npm run dev
 ```
 
-This launches two servers concurrently:
-- 🎮 **Game** → [http://localhost:5173](http://localhost:5173)
+Запускаются два сервера одновременно:
+- 🎮 **Игра** → [http://localhost:5173](http://localhost:5173)
 - 🔧 **API** → [http://localhost:3000](http://localhost:3000)
-- 📋 **Admin Panel** → [http://localhost:5173/admin.html](http://localhost:5173/admin.html)
+- 📋 **Админ-панель** → [http://localhost:5173/admin.html](http://localhost:5173/admin.html)
 
-## 🏗️ Tech Stack
+## 🏗️ Технологический Стек
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Vanilla JS, Canvas 2D, ES6 Modules |
-| Physics | Matter.js v0.20 |
-| Build | Vite v5 |
-| Backend | Express v5, Node.js |
-| Database | SQLite (via `sqlite` + `sqlite3`) |
-| Dev Tools | Concurrently |
+| Слой | Технология |
+|------|-----------|
+| Фронтенд | Vanilla JS, Canvas 2D, ES6 модули |
+| Физика | Matter.js v0.20 |
+| Сборка | Vite v5 |
+| Бэкенд | Express v5, Node.js |
+| База данных | SQLite (через `sqlite` + `sqlite3`) |
+| Инструменты | Concurrently |
 
-## 📖 Documentation
+## 📖 Документация
 
-See [DOCUMENTATION.md](./DOCUMENTATION.md) for full technical docs including:
-- Architecture overview
-- Module descriptions
-- API reference
-- Admin Panel usage guide
+Полная документация на русском языке находится в директории [`docs/`](./docs/):
 
-## 📋 Project Status
+- [📄 Техническая документация](./docs/DOCUMENTATION.md) — архитектура, модули, API, руководство
+- [🗺️ Дорожная карта](./docs/ROADMAP.md) — план разработки и текущий прогресс
+- [🏗️ Архитектура](./docs/ARCHITECTURE.md) — технологический стек и детали реализации
 
-See [ROADMAP.md](./ROADMAP.md) for the full development roadmap and [CHANGELOG.md](./CHANGELOG.md) for version history.
+## 📋 Статус Проекта
 
-## 📄 License
+Текущая версия: **v0.2.0 Beta** — полностековая версия с визуальным редактором уровней.
 
-This project is for educational and personal use.
+Историю изменений см. в [CHANGELOG.md](./CHANGELOG.md).
+
+## 📁 Структура Проекта
+
+```
+braindots/
+├── index.html          # Точка входа игры
+├── admin.html          # Точка входа админ-панели
+├── README.md           # Этот файл
+├── CHANGELOG.md        # История изменений
+├── package.json
+├── server/             # Node.js + Express бэкенд
+├── src/                # Исходный код фронтенда
+├── docs/               # Документация (на русском)
+└── archive/            # Архив рабочих файлов разработки
+```
+
+## 📄 Лицензия
+
+Проект создан в образовательных и личных целях.
