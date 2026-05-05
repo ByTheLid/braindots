@@ -12,10 +12,10 @@
 | 1 | Configuration (`config.js`) | ✅ Done | 2026-05-05 |
 | 2 | Physics World | ✅ Done | 2026-05-05 |
 | 3 | Level Definition | ✅ Done | 2026-05-05 |
-| 4 | Basic Rendering | 🔨 Active | — |
-| 5 | First Integration (ball + platforms) | ⬜ Queued | — |
-| 6 | Input System | ⬜ Queued | — |
-| 7 | Drawing System | ⬜ Queued | — |
+| 4 | Basic Rendering | ✅ Done | 2026-05-05 |
+| 5 | First Integration (ball + platforms) | ✅ Done | 2026-05-05 |
+| 6 | Input System | 🔨 Active | — |
+| 7 | Drawing System | 🔨 Active | — |
 | 8 | Drawing Integration | ⬜ Queued | — |
 | 9 | Win/Lose Logic | ⬜ Queued | — |
 | 10 | UI State Rendering | ⬜ Queued | — |

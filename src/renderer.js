@@ -4,11 +4,259 @@
  * Responsibility:
  * - Draw all game objects on the HTML5 Canvas
  * - Exports: initCanvas, clearCanvas, renderBall, renderPlatforms,
- *            renderDrawnShapes, renderDrawingPreview, renderUI
+ *            renderDrawnShapes, renderDrawingPreview, renderUI, renderWorld
  *
  * Dependencies: config.js
  *
  * FORBIDDEN: Matter.js API calls, body creation, input handling
  */
 
-// TODO: Phase 4 — implement Canvas rendering functions
+import { CANVAS, COLORS, BALL, DRAWING } from './config.js';
+
+// ─── Private state ─────────────────────────────────────────
+let ctx = null;
+let canvasEl = null;
+let scale = 1;
+
+// ─── Initialization ────────────────────────────────────────
+
+/**
+ * Initialize the canvas context and set up scaling.
+ * @param {HTMLCanvasElement} canvas
+ * @returns {CanvasRenderingContext2D}
+ */
+export function initCanvas(canvas) {
+  canvasEl = canvas;
+  ctx = canvas.getContext('2d');
+
+  resizeCanvas();
+  return ctx;
+}
+
+/**
+ * Recalculate canvas size to fit the viewport while maintaining aspect ratio.
+ * Keeps the virtual resolution defined in CANVAS config.
+ */
+export function resizeCanvas() {
+  if (!canvasEl) return;
+
+  const parent = canvasEl.parentElement;
+  const parentW = parent.clientWidth;
+  const parentH = parent.clientHeight;
+
+  // Fit the virtual canvas into the container, maintaining aspect ratio
+  const scaleX = parentW / CANVAS.WIDTH;
+  const scaleY = parentH / CANVAS.HEIGHT;
+  scale = Math.min(scaleX, scaleY);
+
+  const displayW = Math.floor(CANVAS.WIDTH * scale);
+  const displayH = Math.floor(CANVAS.HEIGHT * scale);
+
+  // Handle high-DPI displays
+  const dpr = window.devicePixelRatio || 1;
+
+  canvasEl.width = displayW * dpr;
+  canvasEl.height = displayH * dpr;
+  canvasEl.style.width = `${displayW}px`;
+  canvasEl.style.height = `${displayH}px`;
+
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+}
+
+/**
+ * Get the current scale factor (CSS pixels → virtual coords).
+ * Used by input.js to convert pointer coords.
+ * @returns {number}
+ */
+export function getScale() {
+  return scale;
+}
+
+/**
+ * Get the canvas element reference.
+ * @returns {HTMLCanvasElement}
+ */
+export function getCanvasElement() {
+  return canvasEl;
+}
+
+// ─── Clear ─────────────────────────────────────────────────
+
+/**
+ * Clear the entire canvas with the background color.
+ */
+export function clearCanvas() {
+  ctx.fillStyle = COLORS.BACKGROUND;
+  ctx.fillRect(0, 0, CANVAS.WIDTH, CANVAS.HEIGHT);
+}
+
+// ─── Ball ──────────────────────────────────────────────────
+
+/**
+ * Render the ball body as a white circle.
+ * @param {Matter.Body} ballBody
+ */
+export function renderBall(ballBody) {
+  if (!ballBody) return;
+
+  const { x, y } = ballBody.position;
+
+  ctx.beginPath();
+  ctx.arc(x, y, BALL.RADIUS, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.BALL_FILL;
+  ctx.fill();
+  ctx.strokeStyle = COLORS.BALL_STROKE;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ─── Platforms ──────────────────────────────────────────────
+
+/**
+ * Render an array of platform bodies.
+ * @param {Matter.Body[]} platforms
+ */
+export function renderPlatforms(platforms) {
+  for (const platform of platforms) {
+    const vertices = platform.vertices;
+    if (!vertices || vertices.length === 0) continue;
+
+    const color = platform.label === 'platform-left'
+      ? COLORS.PLATFORM_LEFT
+      : COLORS.PLATFORM_RIGHT;
+
+    ctx.beginPath();
+    ctx.moveTo(vertices[0].x, vertices[0].y);
+    for (let i = 1; i < vertices.length; i++) {
+      ctx.lineTo(vertices[i].x, vertices[i].y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+}
+
+// ─── Drawn Shapes ──────────────────────────────────────────
+
+/**
+ * Render user-drawn static bodies with white fill, blue stroke, and vertex dots.
+ * Identifies drawn bodies by label prefix 'drawn-'.
+ * @param {Matter.Body[]} drawnBodies
+ */
+export function renderDrawnShapes(drawnBodies) {
+  for (const body of drawnBodies) {
+    // Handle compound bodies (multiple parts)
+    const partsToRender = body.parts.length > 1
+      ? body.parts.slice(1) // skip the parent reference at index 0
+      : body.parts;
+
+    for (const part of partsToRender) {
+      const verts = part.vertices;
+      if (!verts || verts.length === 0) continue;
+
+      // Fill
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) {
+        ctx.lineTo(verts[i].x, verts[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = COLORS.DRAW_FILL;
+      ctx.fill();
+
+      // Stroke
+      ctx.strokeStyle = COLORS.DRAW_STROKE;
+      ctx.lineWidth = DRAWING.STROKE_WIDTH;
+      ctx.stroke();
+    }
+
+    // Draw vertex dots on top of all parts
+    for (const part of partsToRender) {
+      for (const v of part.vertices) {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, DRAWING.VERTEX_DOT_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.DRAW_VERTEX_DOT;
+        ctx.fill();
+      }
+    }
+  }
+}
+
+// ─── Drawing Preview ───────────────────────────────────────
+
+/**
+ * Render a preview line while the user is actively drawing.
+ * @param {Array<{x: number, y: number}>} points — current path points
+ */
+export function renderDrawingPreview(points) {
+  if (!points || points.length < 2) return;
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.strokeStyle = COLORS.DRAW_PREVIEW;
+  ctx.lineWidth = DRAWING.LINE_WIDTH;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+// ─── UI Overlays ───────────────────────────────────────────
+
+/**
+ * Render game state text overlay (WIN / LOSE).
+ * @param {{ status: string }} state — game state object
+ */
+export function renderUI(state) {
+  if (!state) return;
+
+  if (state.status === 'won') {
+    drawCenterText('LEVEL COMPLETED!', COLORS.WIN_TEXT);
+  } else if (state.status === 'lost') {
+    drawCenterText('LEVEL FAILED', COLORS.LOSE_TEXT);
+  }
+}
+
+/**
+ * Draw centered text on the canvas.
+ * @param {string} text
+ * @param {string} color
+ */
+function drawCenterText(text, color) {
+  ctx.save();
+  ctx.font = 'bold 32px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Shadow for readability
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
+
+  ctx.fillStyle = color;
+  ctx.fillText(text, CANVAS.WIDTH / 2, CANVAS.HEIGHT / 2);
+  ctx.restore();
+}
+
+// ─── Composite Render ──────────────────────────────────────
+
+/**
+ * Full render pass: clear → platforms → drawn shapes → ball → preview → UI.
+ * @param {Object} params
+ * @param {Matter.Body} params.ball — the ball body
+ * @param {Matter.Body[]} params.platforms — platform bodies
+ * @param {Matter.Body[]} params.drawnBodies — user-drawn bodies
+ * @param {Array<{x,y}>|null} params.currentPoints — active drawing preview
+ * @param {{ status: string }|null} params.state — game state
+ */
+export function renderWorld({ ball, platforms, drawnBodies, currentPoints, state }) {
+  clearCanvas();
+  renderPlatforms(platforms);
+  renderDrawnShapes(drawnBodies);
+  renderBall(ball);
+  if (currentPoints) renderDrawingPreview(currentPoints);
+  if (state) renderUI(state);
+}

@@ -35,17 +35,17 @@
 ## Phase 4: Basic Rendering
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 4.1 | initCanvas(el) — ctx setup, pixel ratio | /canvas-ui | ⬜ |
-| 4.2 | clearCanvas(ctx) — fill with bg color | /canvas-ui | ⬜ |
-| 4.3 | renderBall(ctx, body) — white circle | /canvas-ui | ⬜ |
-| 4.4 | renderPlatforms(ctx, platforms) — with pattern | /canvas-ui | ⬜ |
+| 4.1 | initCanvas(el) — ctx setup, pixel ratio | /canvas-ui | ✅ |
+| 4.2 | clearCanvas(ctx) — fill with bg color | /canvas-ui | ✅ |
+| 4.3 | renderBall(ctx, body) — white circle | /canvas-ui | ✅ |
+| 4.4 | renderPlatforms(ctx, platforms) — with pattern | /canvas-ui | ✅ |
 
 ## Phase 5: First Integration (ball + platforms)
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 5.1 | main.js: init world, ball, platforms, renderer | /lead-architect | ⬜ |
-| 5.2 | main.js: game loop with requestAnimationFrame | /lead-architect | ⬜ |
-| 5.3 | CHECKPOINT: ball falls, bounces on platforms | — | ⬜ |
+| 5.1 | main.js: init world, ball, platforms, renderer | /lead-architect | ✅ |
+| 5.2 | main.js: game loop with requestAnimationFrame | /lead-architect | ✅ |
+| 5.3 | CHECKPOINT: ball falls, bounces on platforms | — | ✅ |
 
 ## Phase 6: Input System
 | # | Task | Agent | Status |
