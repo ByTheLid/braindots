@@ -39,6 +39,7 @@ html, body {
   display: block;
   background-color: #5cd6ff;
   touch-action: none;
+  -webkit-user-drag: none;
   /* Размеры будут выставлены из JS для поддержки portrait aspect ratio */
 }
 

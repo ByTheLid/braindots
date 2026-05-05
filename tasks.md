@@ -98,10 +98,10 @@
 ## Phase 12: Polish & Responsiveness
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 12.1 | Portrait mobile aspect ratio, canvas centering | /canvas-ui | ⬜ |
-| 12.2 | Resize handling: recalculate canvas scale | /canvas-ui | ⬜ |
-| 12.3 | Block drawing during won/lost state | /lead-architect | ⬜ |
-| 12.4 | Touch support verification | /canvas-ui | ⬜ |
+| 12.1 | Portrait mobile aspect ratio, canvas centering | /canvas-ui | ✅ |
+| 12.2 | Resize handling: recalculate canvas scale | /canvas-ui | ✅ |
+| 12.3 | Block drawing during won/lost state | /lead-architect | ✅ |
+| 12.4 | Touch support verification | /canvas-ui | ✅ |
 
 ## Phase 13: Final Verification
 | # | Task | Agent | Status |

@@ -20,8 +20,8 @@
 | 9 | Win/Lose Logic | ✅ Done | 2026-05-05 |
 | 10 | UI State Rendering | ✅ Done | 2026-05-05 |
 | 11 | Restart Button | ✅ Done | 2026-05-05 |
-| 12 | Polish & Responsiveness | 🔨 Active | — |
-| 13 | Final Verification | ⬜ Queued | — |
+| 12 | Polish & Responsiveness | ✅ Done | 2026-05-05 |
+| 13 | Final Verification | 🔨 Active | — |
 
 ---
 
