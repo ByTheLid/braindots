@@ -112,15 +112,23 @@
 | 13.4 | Test multiple drawn shapes | — | ✅ |
 | 13.5 | Update docs (architecture.md, CHANGELOG.md) | /lead-architect | ✅ |
 
+## Phase 14: V2 Architecture Refactoring
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 14.1 | Split codebase into `server/` and `src/` | /lead-architect | ✅ |
+| 14.2 | Define V2 tech stack and workflows | /lead-architect | ✅ |
+
+## Phase 15: SQLite Database & Backend API
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 15.1 | Install Express, SQLite, CORS | /lead-architect | ✅ |
+| 15.2 | Init `server/database.js` (SQLite schema) | /lead-architect | ✅ |
+| 15.3 | Init `server/index.js` (Express API) | /lead-architect | ✅ |
+| 15.4 | Update package.json to run frontend & backend | /lead-architect | ✅ |
+
 ## Phase Dependency Diagram
 ```
-Phase 0 → Phase 1 → Phase 2 + Phase 3 → Phase 4 → Phase 5 (CHECKPOINT)
-                                                        ↓
-                                          Phase 6 + Phase 7 → Phase 8 (CHECKPOINT)
-                                                                  ↓
-                                                    Phase 9 → Phase 10 (CHECKPOINT)
-                                                                  ↓
-                                                    Phase 11 + Phase 12 → Phase 13
+Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
 ```
 
-**Total tasks:** 42 | **Checkpoints:** 3 (5.3, 8.6, 10.3)
+**Total tasks:** 50 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)

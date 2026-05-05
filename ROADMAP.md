@@ -8,9 +8,9 @@
 
 | Фаза | Название | Статус |
 |------|----------|--------|
-| **14** | V2 Architecture Refactoring (Frontend/Backend split) | 🔨 Active |
-| **15** | SQLite Database & Backend API Setup | ⬜ Queued |
-| **16** | Admin Panel CRUD Interface | ⬜ Queued |
+| **14** | V2 Architecture Refactoring (Frontend/Backend split) | ✅ Done |
+| **15** | SQLite Database & Backend API Setup | ✅ Done |
+| **16** | Admin Panel CRUD Interface | 🔨 Active |
 | **17** | Delayed Start Mechanism (SETUP state & Start Button) | ⬜ Queued |
 | **18** | Dynamic Drawn Lines | ⬜ Queued |
 | **19** | Flag Win Condition (Collision handling) | ⬜ Queued |
