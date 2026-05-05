@@ -11,6 +11,12 @@ const inputData = document.getElementById('level-data');
 const listEl = document.getElementById('levels-list');
 const btnCancel = document.getElementById('btn-cancel');
 
+// Visual Editor Canvas
+const canvas = document.getElementById('admin-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = 400;
+canvas.height = 700;
+
 let levels = [];
 
 // Initialize
@@ -147,11 +153,7 @@ if (debugToggle) {
   });
 }
 
-// Visual Editor Canvas
-const canvas = document.getElementById('admin-canvas');
-const ctx = canvas.getContext('2d');
-canvas.width = 400;
-canvas.height = 700;
+// Visual Editor Canvas (moved to top)
 
 function renderAdminCanvas() {
   let levelData;
