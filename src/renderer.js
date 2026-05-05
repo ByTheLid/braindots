@@ -179,10 +179,11 @@ export function renderFlag(flagBody) {
  */
 export function renderDrawnShapes(drawnBodies) {
   for (const body of drawnBodies) {
-    if (!body.parts || body.parts.length <= 1) continue;
+    if (!body.parts || body.parts.length === 0) continue;
 
-    // Skip parts[0] which is the convex hull
-    for (let i = 1; i < body.parts.length; i++) {
+    const startIndex = body.parts.length > 1 ? 1 : 0;
+
+    for (let i = startIndex; i < body.parts.length; i++) {
       const part = body.parts[i];
       const verts = part.vertices;
       if (!verts || verts.length === 0) continue;

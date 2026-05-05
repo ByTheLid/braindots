@@ -15,7 +15,7 @@
 | **18** | Dynamic Multi-Point Lines & Raycasting | ✅ Done |
 | **19** | Flag Win Condition (Collision handling) | ✅ Done |
 | **20** | V2 Polish & Release | ✅ Done |
-| **21** | Visual Editor GUI (Admin Panel drag-and-drop) | ⬜ Queued |
+| **21** | Visual Editor GUI (Admin Panel drag-and-drop) | ✅ Done |
 | **22** | Achievements System (Stats & Trophies) | ⬜ Queued |
 
 ---

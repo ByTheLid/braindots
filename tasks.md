@@ -162,10 +162,10 @@
 ## Phase 21: Visual Editor GUI (Admin Panel)
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 21.1 | Scaffold drag-and-drop Visual Editor layout in Admin panel | /ui-ux-designer | 🔨 Active |
-| 21.2 | Integrate Canvas rendering into Admin Panel (read JSON data) | /canvas-ui | ⬜ |
-| 21.3 | Implement mouse events for dragging platforms and flags | /canvas-ui | ⬜ |
-| 21.4 | Sync Visual Editor state with Code Editor textarea | /integration-agent | ⬜ |
+| 21.1 | Scaffold drag-and-drop Visual Editor layout in Admin panel | /ui-ux-designer | ✅ |
+| 21.2 | Integrate Canvas rendering into Admin Panel (read JSON data) | /canvas-ui | ✅ |
+| 21.3 | Implement mouse events for dragging platforms and flags | /canvas-ui | ✅ |
+| 21.4 | Sync Visual Editor state with Code Editor textarea | /integration-agent | ✅ |
 
 ## Phase Dependency Diagram
 ```
