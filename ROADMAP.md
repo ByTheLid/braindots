@@ -14,7 +14,7 @@
 | **17** | Delayed Start Mechanism (SETUP state & Start Button) | ✅ Done |
 | **18** | Dynamic Drawn Lines | ✅ Done |
 | **19** | Flag Win Condition (Collision handling) | ✅ Done |
-| **20** | V2 Polish & Release | 🔨 Active |
+| **20** | V2 Polish & Release | ✅ Done |
 
 ---
 

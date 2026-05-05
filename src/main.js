@@ -27,7 +27,7 @@ let activeDrawPoints = null; // Current drawing preview points
 
 // ─── Initialization ─────────────────────────────────────────
 
-function init() {
+async function init() {
   console.log('[BrainDots] main.js — init starting');
 
   // 1. Setup Canvas
@@ -45,7 +45,8 @@ function init() {
   // 2. Setup Physics World
   physics.createWorld();
 
-  // 3. Load Level Data
+  // 3. Load Level Data (Async fetch from SQLite)
+  await level.fetchLevelData();
   const levelData = level.getLevelData();
 
   levelData.platforms.forEach(p => {

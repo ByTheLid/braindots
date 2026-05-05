@@ -152,9 +152,16 @@
 | 19.4 | Add `renderFlag` to `renderer.js` | /canvas-ui | ✅ |
 | 19.5 | Integrate flag spawning & collision callback in `main.js` | /integration-agent | ✅ |
 
+## Phase 20: V2 Polish & Release
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 20.1 | Stabilize drawn lines physics (Collision Groups, Chamfer, Iterations) | /performance-engineer | ✅ |
+| 20.2 | Make `level.js` fetch async from API and cache | /integration-agent | ✅ |
+| 20.3 | Make `main.js` `init()` async | /integration-agent | ✅ |
+
 ## Phase Dependency Diagram
 ```
 Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
 ```
 
-**Total tasks:** 64 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
+**Total tasks:** 67 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)

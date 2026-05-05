@@ -32,6 +32,8 @@ export function createWorld() {
       x: PHYSICS.GRAVITY_X,
       y: 0, // Delayed start: no gravity initially
     },
+    positionIterations: 10,
+    velocityIterations: 10,
   });
   world = engine.world;
 
@@ -146,6 +148,7 @@ export function createDrawnBody(vertices, thickness = 12) {
   if (!vertices || vertices.length < 2) return null;
 
   const parts = [];
+  const group = Body.nextGroup(true); // Non-colliding group for this specific line
 
   for (let i = 0; i < vertices.length - 1; i++) {
     const a = vertices[i];
@@ -165,6 +168,8 @@ export function createDrawnBody(vertices, thickness = 12) {
       angle,
       density: 0.05,
       friction: 0.8,
+      collisionFilter: { group },
+      chamfer: { radius: thickness / 2 },
       label: 'drawn-segment',
     });
 
@@ -183,6 +188,7 @@ export function createDrawnBody(vertices, thickness = 12) {
     isStatic: false,
     density: 0.05,
     friction: 0.8,
+    collisionFilter: { group },
     label: 'drawnBody',
   });
 
