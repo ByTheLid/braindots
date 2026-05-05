@@ -10,9 +10,9 @@
 |------|----------|--------|------|
 | 0 | Project Init & Scaffolding | ✅ Done | 2026-05-05 |
 | 1 | Configuration (`config.js`) | ✅ Done | 2026-05-05 |
-| 2 | Physics World | 🔨 Active | — |
-| 3 | Level Definition | ⬜ Queued | — |
-| 4 | Basic Rendering | ⬜ Queued | — |
+| 2 | Physics World | ✅ Done | 2026-05-05 |
+| 3 | Level Definition | ✅ Done | 2026-05-05 |
+| 4 | Basic Rendering | 🔨 Active | — |
 | 5 | First Integration (ball + platforms) | ⬜ Queued | — |
 | 6 | Input System | ⬜ Queued | — |
 | 7 | Drawing System | ⬜ Queued | — |

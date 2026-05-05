@@ -20,17 +20,17 @@
 ## Phase 2: Physics World
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 2.1 | createWorld() — Engine + World + gravity | /physics-engine | ⬜ |
-| 2.2 | createBall(x, y) — dynamic ball body | /physics-engine | ⬜ |
-| 2.3 | createPlatform(x, y, w, h) — static rect | /physics-engine | ⬜ |
-| 2.4 | createStaticBody(vertices) — from drawn path | /physics-engine | ⬜ |
-| 2.5 | removeBodies(), getAllBodies() — utilities | /physics-engine | ⬜ |
-| 2.6 | stepEngine(engine) — Engine.update wrapper | /physics-engine | ⬜ |
+| 2.1 | createWorld() — Engine + World + gravity | /physics-engine | ✅ |
+| 2.2 | createBall(x, y) — dynamic ball body | /physics-engine | ✅ |
+| 2.3 | createPlatform(x, y, w, h) — static rect | /physics-engine | ✅ |
+| 2.4 | createStaticBody(vertices) — from drawn path | /physics-engine | ✅ |
+| 2.5 | removeBodies(), getAllBodies() — utilities | /physics-engine | ✅ |
+| 2.6 | stepEngine(engine) — Engine.update wrapper | /physics-engine | ✅ |
 
 ## Phase 3: Level Definition
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 3.1 | getLevelData() — ball spawn + platform positions | /lead-architect | ⬜ |
+| 3.1 | getLevelData() — ball spawn + platform positions | /lead-architect | ✅ |
 
 ## Phase 4: Basic Rendering
 | # | Task | Agent | Status |

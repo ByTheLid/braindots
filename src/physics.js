@@ -6,9 +6,158 @@
  * - Create/remove physical bodies (ball, platforms, drawn shapes)
  * - Expose clean API for other modules
  *
- * Dependencies: config.js
+ * Dependencies: config.js, matter-js
  *
  * FORBIDDEN: Canvas API, DOM access, user input handling
  */
 
-// TODO: Phase 2 — implement physics world and body factories
+import Matter from 'matter-js';
+import { PHYSICS, BALL, PLATFORM, CANVAS } from './config.js';
+
+const { Engine, World, Bodies, Body, Composite } = Matter;
+
+// ─── Module state (private) ────────────────────────────────
+let engine = null;
+let world = null;
+
+// ─── Public API ────────────────────────────────────────────
+
+/**
+ * Create the physics engine and world with configured gravity.
+ * @returns {{ engine: Matter.Engine, world: Matter.World }}
+ */
+export function createWorld() {
+  engine = Engine.create({
+    gravity: {
+      x: PHYSICS.GRAVITY_X,
+      y: PHYSICS.GRAVITY_Y,
+    },
+  });
+  world = engine.world;
+
+  return { engine, world };
+}
+
+/**
+ * Advance the physics simulation by one timestep.
+ * @param {number} [delta] — optional delta time in ms
+ */
+export function stepEngine(delta) {
+  if (!engine) return;
+  Engine.update(engine, delta || PHYSICS.TIMESTEP);
+}
+
+/**
+ * Create a dynamic ball body and add it to the world.
+ * @param {number} x — spawn X
+ * @param {number} y — spawn Y
+ * @returns {Matter.Body} the ball body
+ */
+export function createBall(x, y) {
+  const ball = Bodies.circle(x, y, BALL.RADIUS, {
+    restitution: BALL.RESTITUTION,
+    friction: BALL.FRICTION,
+    frictionAir: BALL.FRICTION_AIR,
+    density: BALL.DENSITY,
+    label: 'ball',
+  });
+
+  Composite.add(world, ball);
+  return ball;
+}
+
+/**
+ * Create a static rectangular platform and add it to the world.
+ * @param {number} x — center X
+ * @param {number} y — center Y
+ * @param {number} w — width
+ * @param {number} h — height
+ * @param {string} [label] — optional label
+ * @returns {Matter.Body}
+ */
+export function createPlatform(x, y, w, h, label = 'platform') {
+  const platform = Bodies.rectangle(x, y, w, h, {
+    isStatic: true,
+    label,
+  });
+
+  Composite.add(world, platform);
+  return platform;
+}
+
+/**
+ * Convert an array of {x, y} vertices into a static physics body.
+ * Uses a chain of small rectangles along the path segments
+ * to create a reliable "thick line" collision body.
+ * @param {Array<{x: number, y: number}>} vertices — simplified path points
+ * @param {number} thickness — line thickness for collision
+ * @returns {Matter.Body} composite static body
+ */
+export function createStaticBody(vertices, thickness = 12) {
+  if (!vertices || vertices.length < 2) return null;
+
+  const parts = [];
+
+  for (let i = 0; i < vertices.length - 1; i++) {
+    const a = vertices[i];
+    const b = vertices[i + 1];
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    if (length < 1) continue;
+
+    const angle = Math.atan2(dy, dx);
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+
+    const segment = Bodies.rectangle(cx, cy, length, thickness, {
+      isStatic: true,
+      angle,
+      label: 'drawn-segment',
+    });
+
+    parts.push(segment);
+  }
+
+  if (parts.length === 0) return null;
+
+  if (parts.length === 1) {
+    Composite.add(world, parts[0]);
+    return parts[0];
+  }
+
+  const compound = Body.create({
+    parts,
+    isStatic: true,
+    label: 'drawn-shape',
+  });
+
+  Composite.add(world, compound);
+  return compound;
+}
+
+/**
+ * Remove one or more bodies from the world.
+ * @param {Matter.Body|Matter.Body[]} bodies
+ */
+export function removeBodies(bodies) {
+  const arr = Array.isArray(bodies) ? bodies : [bodies];
+  Composite.remove(world, arr);
+}
+
+/**
+ * Get all bodies currently in the world.
+ * @returns {Matter.Body[]}
+ */
+export function getAllBodies() {
+  return Composite.allBodies(world);
+}
+
+/**
+ * Get the current engine reference.
+ * @returns {Matter.Engine}
+ */
+export function getEngine() {
+  return engine;
+}
