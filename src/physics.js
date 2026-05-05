@@ -130,7 +130,7 @@ export function createStaticBody(vertices, thickness = 12) {
   const compound = Body.create({
     parts,
     isStatic: true,
-    label: 'drawn-shape',
+    label: 'drawnBody',
   });
 
   Composite.add(world, compound);

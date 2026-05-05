@@ -6,18 +6,21 @@
  * - Runs the game loop (requestAnimationFrame)
  * - Wires input callbacks → drawing → physics
  *
- * Dependencies: config, physics, level, renderer
+ * Dependencies: config, physics, level, renderer, input, drawing
  */
 
-import { CANVAS } from './config.js';
+import { CANVAS, DRAWING } from './config.js';
 import * as physics from './physics.js';
 import * as level from './level.js';
 import * as renderer from './renderer.js';
+import * as input from './input.js';
+import * as drawing from './drawing.js';
 
 // ─── State ──────────────────────────────────────────────────
 let ballBody = null;
 let platformBodies = [];
-let drawnBodies = []; // Will be used when drawing is implemented
+let drawnBodies = [];
+let activeDrawPoints = null; // Current drawing preview points
 
 // ─── Initialization ─────────────────────────────────────────
 
@@ -52,7 +55,29 @@ function init() {
   // Spawn ball
   ballBody = physics.createBall(levelData.ballSpawn.x, levelData.ballSpawn.y);
 
-  // 4. Start Game Loop
+  // 4. Setup Input
+  input.initInput(canvasEl, {
+    onDrawStart: (pt) => {
+      activeDrawPoints = [pt];
+    },
+    onDrawMove: (pt, currentPoints) => {
+      activeDrawPoints = currentPoints;
+    },
+    onDrawEnd: (rawPoints) => {
+      activeDrawPoints = null;
+      if (rawPoints && rawPoints.length > 1) {
+        const simplified = drawing.simplifyPath(rawPoints);
+        if (simplified.length >= 2) {
+          const body = physics.createStaticBody(simplified, DRAWING.BODY_THICKNESS);
+          if (body) {
+            drawnBodies.push(body);
+          }
+        }
+      }
+    }
+  });
+
+  // 5. Start Game Loop
   requestAnimationFrame(gameLoop);
 
   console.log('[BrainDots] main.js — init complete, loop started');
@@ -77,8 +102,8 @@ function gameLoop(time) {
     ball: ballBody,
     platforms: platformBodies,
     drawnBodies: drawnBodies,
-    currentPoints: null, // Drawing not yet implemented
-    state: null,         // Game state not yet implemented
+    currentPoints: activeDrawPoints,
+    state: null, // Game state not yet implemented
   });
 
   // 3. Next Frame

@@ -14,10 +14,10 @@
 | 3 | Level Definition | ✅ Done | 2026-05-05 |
 | 4 | Basic Rendering | ✅ Done | 2026-05-05 |
 | 5 | First Integration (ball + platforms) | ✅ Done | 2026-05-05 |
-| 6 | Input System | 🔨 Active | — |
-| 7 | Drawing System | 🔨 Active | — |
-| 8 | Drawing Integration | ⬜ Queued | — |
-| 9 | Win/Lose Logic | ⬜ Queued | — |
+| 6 | Input System | ✅ Done | 2026-05-05 |
+| 7 | Drawing System | ✅ Done | 2026-05-05 |
+| 8 | Drawing Integration | ✅ Done | 2026-05-05 |
+| 9 | Win/Lose Logic | 🔨 Active | — |
 | 10 | UI State Rendering | ⬜ Queued | — |
 | 11 | Restart Button | ⬜ Queued | — |
 | 12 | Polish & Responsiveness | ⬜ Queued | — |

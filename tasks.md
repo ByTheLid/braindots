@@ -50,26 +50,26 @@
 ## Phase 6: Input System
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 6.1 | initInput(canvas, callbacks) — pointer events | /canvas-ui | ⬜ |
-| 6.2 | Mouse-to-canvas coordinate transform | /canvas-ui | ⬜ |
+| 6.1 | initInput(canvas, callbacks) — pointer events | /canvas-ui | ✅ |
+| 6.2 | Mouse-to-canvas coordinate transform | /canvas-ui | ✅ |
 
 ## Phase 7: Drawing System
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 7.1 | startPath(), addPoint() with min-distance filter | /lead-architect | ⬜ |
-| 7.2 | simplifyPath() — Douglas-Peucker algorithm | /lead-architect | ⬜ |
-| 7.3 | finishPath() — return simplified vertices | /lead-architect | ⬜ |
-| 7.4 | getCurrentPoints() — for preview | /lead-architect | ⬜ |
+| 7.1 | startPath(), addPoint() with min-distance filter | /lead-architect | ✅ |
+| 7.2 | simplifyPath() — Douglas-Peucker algorithm | /lead-architect | ✅ |
+| 7.3 | finishPath() — return simplified vertices | /lead-architect | ✅ |
+| 7.4 | getCurrentPoints() — for preview | /lead-architect | ✅ |
 
 ## Phase 8: Drawing Integration
 | # | Task | Agent | Status |
 |---|------|-------|--------|
-| 8.1 | Wire input callbacks to drawing module | /lead-architect | ⬜ |
-| 8.2 | onDrawEnd → physics.createStaticBody(vertices) | /lead-architect | ⬜ |
-| 8.3 | renderDrawingPreview(ctx, points) | /canvas-ui | ⬜ |
-| 8.4 | renderDrawnShapes(ctx, shapes) — white fill, blue stroke, vertex dots | /canvas-ui | ⬜ |
-| 8.5 | Add preview + shapes rendering to game loop | /lead-architect | ⬜ |
-| 8.6 | CHECKPOINT: draw shapes, ball interacts with them | — | ⬜ |
+| 8.1 | Wire input callbacks to drawing module | /lead-architect | ✅ |
+| 8.2 | onDrawEnd → physics.createStaticBody(vertices) | /lead-architect | ✅ |
+| 8.3 | renderDrawingPreview(ctx, points) | /canvas-ui | ✅ |
+| 8.4 | renderDrawnShapes(ctx, shapes) — white fill, blue stroke, vertex dots | /canvas-ui | ✅ |
+| 8.5 | Add preview + shapes rendering to game loop | /lead-architect | ✅ |
+| 8.6 | CHECKPOINT: draw shapes, ball interacts with them | — | ✅ |
 
 ## Phase 9: Win/Lose Logic
 | # | Task | Agent | Status |
