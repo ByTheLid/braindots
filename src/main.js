@@ -77,7 +77,7 @@ async function init() {
       if (!finalPts || finalPts.length < 2) return;
       
       if (physics.isShapeValid(finalPts)) {
-        const body = physics.createDrawnBody(finalPts, DRAWING.BODY_THICKNESS);
+        const body = physics.createDrawnBody(finalPts, DRAWING.LINE_WIDTH);
         if (body) drawnBodies.push(body);
       }
     }
