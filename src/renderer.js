@@ -205,7 +205,7 @@ export function renderDrawnShapes(drawnBodies) {
  * @param {Object} pointsInfo
  */
 export function renderDrawingPreview(pointsInfo) {
-  if (!pointsInfo) return;
+  if (!pointsInfo || !pointsInfo.start || !pointsInfo.end) return;
   const { start, end, isValid } = pointsInfo;
 
   ctx.beginPath();
