@@ -126,9 +126,17 @@
 | 15.3 | Init `server/index.js` (Express API) | /lead-architect | ✅ |
 | 15.4 | Update package.json to run frontend & backend | /lead-architect | ✅ |
 
+## Phase 16: Admin Panel CRUD Interface
+| # | Task | Agent | Status |
+|---|------|-------|--------|
+| 16.1 | REST API routes (GET, POST, PUT, DELETE) | /lead-architect | ✅ |
+| 16.2 | `admin.html` Layout & Styling | /ui-ux-designer | ✅ |
+| 16.3 | `src/admin.js` Fetch logic & DOM updates | /canvas-ui | ✅ |
+| 16.4 | Add link from index.html to Admin panel | /lead-architect | ✅ |
+
 ## Phase Dependency Diagram
 ```
 Phase 14 → Phase 15 → Phase 16 → Phase 17 → Phase 18 → Phase 19 → Phase 20
 ```
 
-**Total tasks:** 50 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
+**Total tasks:** 54 | **Checkpoints:** 4 (5.3, 8.6, 10.3, 15.4)
